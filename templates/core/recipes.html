@@ -1,0 +1,38 @@
+{% extends "admin_base.html" %}
+{% block title %}Recipes{% endblock %}
+{% block page_title %}&#129489;&#8205;&#127859; Recipes za Bidhaa{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-left text-gray-600">
+            <tr>
+                <th class="px-6 py-3">Bidhaa</th>
+                <th class="px-6 py-3">Bei ya Kuuza</th>
+                <th class="px-6 py-3">Viungo</th>
+                <th class="px-6 py-3 text-right">Vitendo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr class="border-t hover:bg-gray-50">
+                <td class="px-6 py-3 font-semibold">{{ item.name_en }}</td>
+                <td class="px-6 py-3">TZS {{ item.price|floatformat:0 }}</td>
+                <td class="px-6 py-3">
+                    {% if item.recipe %}
+                        {% with count=item.recipe.ingredients.all|length %}
+                            {% if count %}<span class="text-green-600">{{ count }} viungo</span>
+                            {% else %}<span class="text-gray-400">Bado</span>{% endif %}
+                        {% endwith %}
+                    {% else %}<span class="text-gray-400">Bado</span>{% endif %}
+                </td>
+                <td class="px-6 py-3 text-right">
+                    <a href="{% url 'recipe_edit' item.id %}" class="px-3 py-1 bg-orange-100 text-orange-700 text-xs rounded">Badili Recipe</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="px-6 py-12 text-center text-gray-400">Hakuna bidhaa bado. <a href="{% url 'menu_view' %}" class="text-orange underline">Ongeza bidhaa kwanza</a>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

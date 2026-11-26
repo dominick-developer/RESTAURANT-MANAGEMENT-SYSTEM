@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Oda Imepokelewa{% endblock %}
+{% block body %}
+<div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center text-5xl mb-6">&#9989;</div>
+    <h1 class="text-2xl font-extrabold text-navy mb-2">Oda Imepokelewa!</h1>
+    <p class="text-gray-600 mb-6">Asante! Oda yako imetumwa jikoni.</p>
+
+    <div class="bg-gray-50 rounded-2xl p-6 w-full mb-6 text-left">
+        <p class="text-xs text-gray-500 uppercase font-semibold">Namba ya Oda</p>
+        <p class="font-mono font-extrabold text-xl mb-4 text-navy">{{ order.order_number }}</p>
+        <p class="text-xs text-gray-500 uppercase font-semibold">Meza</p>
+        <p class="font-semibold text-base mb-4">{{ order.table.label }}</p>
+        <p class="text-xs text-gray-500 uppercase font-semibold">Jumla</p>
+        <p class="font-extrabold text-orange text-2xl">TZS {{ order.total_amount|floatformat:0 }}</p>
+    </div>
+
+    <div class="w-full space-y-3">
+        {% if customer_session %}
+        <a href="{% url 'order_track' session_token=customer_session.token %}"
+           class="block w-full brand-orange text-white py-3.5 rounded-xl font-bold text-lg shadow-lg">
+            &#128065;&#65039; Fuatilia Oda Yako
+        </a>
+        {% endif %}
+        <a href="{% url 'order_receipt' order.id %}" target="_blank"
+           class="block w-full bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold">
+            &#129534; Angalia Risiti
+        </a>
+    </div>
+
+    <p class="text-xs text-gray-500 mt-6">
+        {% if order.payment_status == "PENDING" %}
+        &#128181; Malipo yatasubiri &#8211; lipa kwa mhudumu/cashier.
+        {% else %}
+        &#9989; Malipo yamekamilika.
+        {% endif %}
+    </p>
+</div>
+{% endblock %}

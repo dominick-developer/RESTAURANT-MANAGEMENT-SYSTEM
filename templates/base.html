@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#142B45">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MDS Manager">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <title>{% block title %}MDS Restaurant Manager{% endblock %}</title>
+
+    <link rel="manifest" href="/static/pwa/manifest.json">
+    <link rel="apple-touch-icon" href="/static/pwa/icons/icon-192.png">
+    <link rel="icon" type="image/png" href="/static/pwa/icons/icon-96.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html { font-size: 16px; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            background: #F9FAFB;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .brand-navy { background-color: #142B45; }
+        .brand-orange { background-color: #F47721; }
+        .text-navy { color: #142B45; }
+        .text-orange { color: #F47721; }
+
+        input, select, textarea { font-family: inherit; font-size: 1rem; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        @media (max-width: 640px) {
+            html { font-size: 15px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    {% block body %}{% endblock %}
+
+    <script>
+    // ─── Service Worker Registration ───
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/static/pwa/sw.js', { scope: '/' })
+                .then(reg => console.log('[PWA] Service Worker registered'))
+                .catch(err => console.warn('[PWA] SW registration failed:', err));
+        });
+    }
+
+    // ─── PWA Install prompt (deferred) ───
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Show install button if exists
+        const installBtns = document.querySelectorAll('.pwa-install-btn');
+        installBtns.forEach(btn => {
+            btn.style.display = 'inline-flex';
+            btn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('[PWA] Install:', outcome);
+                deferredPrompt = null;
+                installBtns.forEach(b => b.style.display = 'none');
+            });
+        });
+    });
+    </script>
+</body>
+</html>

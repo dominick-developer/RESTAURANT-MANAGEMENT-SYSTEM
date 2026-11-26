@@ -1,0 +1,146 @@
+{% extends "admin_base.html" %}
+{% block title %}Vifaa{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+
+<div class="flex justify-between items-start flex-wrap gap-4 mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-gray-900">&#128241; Vifaa (Devices)</h1>
+        <p class="text-gray-500 mt-1 text-base">Simu na tablets zinazotumika kwenye {{ restaurant.name }}</p>
+    </div>
+    <a href="{% url 'device_create' %}"
+       class="bg-[#F47721] hover:opacity-90 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm">
+        + Ongeza Kifaa
+    </a>
+</div>
+
+<!-- Info banner -->
+<div class="mb-5 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-xl text-sm text-blue-900">
+    <strong>&#128161; Jinsi ya kutumia:</strong> Ongeza kifaa hapa (mfano "Kitchen Phone 01"), kisha bofya
+    <strong>&#128241; QR</strong> kuona QR code. Fungua QR hiyo kwenye simu husika &#8211; itaingia moja kwa moja kwenye dashboard sahihi.
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start mb-2">
+            <p class="text-xs font-bold text-gray-500 uppercase">Jumla</p>
+            <span class="text-xl">&#128241;</span>
+        </div>
+        <p class="text-2xl md:text-3xl font-extrabold text-gray-900">{{ stats.total }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start mb-2">
+            <p class="text-xs font-bold text-gray-500 uppercase">Active</p>
+            <span class="text-xl">&#9989;</span>
+        </div>
+        <p class="text-2xl md:text-3xl font-extrabold text-green-600">{{ stats.active }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start mb-2">
+            <p class="text-xs font-bold text-gray-500 uppercase">Jikoni</p>
+            <span class="text-xl">&#128104;&#8205;&#127859;</span>
+        </div>
+        <p class="text-2xl md:text-3xl font-extrabold text-orange-600">{{ stats.kitchen }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start mb-2">
+            <p class="text-xs font-bold text-gray-500 uppercase">Waiter</p>
+            <span class="text-xl">&#127869;&#65039;</span>
+        </div>
+        <p class="text-2xl md:text-3xl font-extrabold text-blue-600">{{ stats.waiter }}</p>
+    </div>
+</div>
+
+<!-- Devices grid -->
+{% if devices %}
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    {% for d in devices %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden {% if not d.active %}opacity-60{% endif %}">
+        <div class="p-5 pb-3">
+            <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl text-white flex-shrink-0 shadow-sm
+                    {% if d.device_type == 'KITCHEN' %}bg-gradient-to-br from-orange-500 to-orange-700
+                    {% elif d.device_type == 'WAITER' %}bg-gradient-to-br from-blue-500 to-blue-700
+                    {% elif d.device_type == 'MANAGER' %}bg-gradient-to-br from-purple-500 to-purple-700
+                    {% elif d.device_type == 'CASHIER' %}bg-gradient-to-br from-green-500 to-green-700
+                    {% else %}bg-gradient-to-br from-gray-500 to-gray-700{% endif %}">
+                    {% if d.device_type == 'KITCHEN' %}&#128104;&#8205;&#127859;
+                    {% elif d.device_type == 'WAITER' %}&#127869;&#65039;
+                    {% elif d.device_type == 'MANAGER' %}&#128202;
+                    {% elif d.device_type == 'CASHIER' %}&#128176;
+                    {% else %}&#128241;{% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-extrabold text-lg text-gray-900 leading-tight truncate">{{ d.name }}</p>
+                    <p class="text-sm text-gray-500">{{ d.get_device_type_display }}</p>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        {% if d.active %}
+                        <span class="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">&#9679; Active</span>
+                        {% else %}
+                        <span class="px-2.5 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded-full">&#9679; Inactive</span>
+                        {% endif %}
+                        {% if d.sound_enabled %}
+                        <span class="px-2.5 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full">&#128266; Sauti</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5 py-3 border-t border-gray-100 space-y-1.5 bg-gray-50">
+            {% if d.kitchen_station %}
+            <div class="flex items-center gap-2 text-sm">
+                <span class="text-gray-400">&#128295;</span>
+                <span class="text-gray-700 font-medium">{{ d.kitchen_station.name }}</span>
+            </div>
+            {% endif %}
+            {% if d.assigned_employee %}
+            <div class="flex items-center gap-2 text-sm">
+                <span class="text-gray-400">&#128100;</span>
+                <span class="text-gray-700 font-medium">{{ d.assigned_employee.user.full_name }}</span>
+            </div>
+            {% endif %}
+            <div class="flex items-center gap-2 text-sm">
+                <span class="text-gray-400">&#128338;</span>
+                <span class="text-gray-700 font-medium">
+                    {% if d.last_active %}Last active: {{ d.last_active|date:"d/m H:i" }}{% else %}Bado haijafunguliwa{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="px-5 py-3 border-t border-gray-100 flex gap-2 flex-wrap">
+            <a href="{% url 'device_print_qr' d.id %}"
+               class="flex-1 text-center bg-orange-50 hover:bg-orange-100 text-orange-700 py-2 rounded-lg text-sm font-bold min-w-[80px]">
+                &#128241; QR
+            </a>
+            <a href="{% url 'device_edit' d.id %}"
+               class="flex-1 text-center bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-bold min-w-[80px]">
+                &#9999;&#65039; Badili
+            </a>
+            <form method="post" action="{% url 'device_toggle' d.id %}" class="flex-1 min-w-[80px]">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-2 rounded-lg text-sm font-bold transition
+                    {% if d.active %}bg-red-50 hover:bg-red-100 text-red-700{% else %}bg-green-50 hover:bg-green-100 text-green-700{% endif %}">
+                    {% if d.active %}&#128683; Zima{% else %}&#10003; Washa{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-16 text-center">
+    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-orange-100 flex items-center justify-center text-4xl">&#128241;</div>
+    <h2 class="text-xl font-extrabold text-gray-900 mb-2">Hakuna vifaa bado</h2>
+    <p class="text-gray-500 mb-6 max-w-md mx-auto">
+        Anza kwa kuongeza simu ya kwanza &#8211; mfano "Kitchen Phone 01" kwa ajili ya jikoni.
+    </p>
+    <a href="{% url 'device_create' %}"
+       class="inline-block bg-[#F47721] hover:opacity-90 text-white px-6 py-3 rounded-xl font-bold">
+        + Ongeza Kifaa cha Kwanza
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

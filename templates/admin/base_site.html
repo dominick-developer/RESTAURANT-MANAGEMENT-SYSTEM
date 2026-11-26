@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | MDS Restaurant Manager{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" style="display: flex; align-items: center; gap: 10px;">
+    <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #142B45, #1e3a5f); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 16px;">M</div>
+    <a href="{% url 'admin:index' %}" style="color: #111827; font-weight: 800; font-size: 18px; text-decoration: none;">
+        MDS Restaurant Manager
+    </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<a href="/platform/" style="color: white; background: #F47721; padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-left: 20px; display: inline-block; font-size: 13px;">&#8592; Platform</a>
+<a href="/dashboard/" style="color: #374151; background: #F3F4F6; padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-left: 8px; display: inline-block; font-size: 13px;">Mfumo</a>
+{% endblock %}
+
+{% block userlinks %}
+    {% if user.is_active and user.is_staff %}
+        {% url "password_change" as password_change_url %}
+        {% if user.has_usable_password %}
+            <a href="{{ password_change_url }}">Badili Neno la Siri</a> /
+        {% endif %}
+        <a href="/logout/">Toka ({{ user.email }})</a>
+    {% endif %}
+{% endblock %}

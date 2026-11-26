@@ -1,0 +1,25 @@
+{% extends "admin_base.html" %}
+{% block title %}Stock Movement{% endblock %}
+{% block page_title %}&#128229; Stock Movement &#8211; {{ item.name }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+        <p class="text-sm"><strong>Stock ya sasa:</strong> {{ item.current_stock|floatformat:2 }} {{ item.unit }}</p>
+    </div>
+    <form method="post" class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex gap-2">
+            <button class="brand-orange text-white px-6 py-2.5 rounded-lg font-semibold">Hifadhi</button>
+            <a href="{% url 'inventory_view' %}" class="px-6 py-2.5 bg-gray-200 rounded-lg">Ghairi</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

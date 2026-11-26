@@ -1,0 +1,79 @@
+{% extends "admin_base.html" %}
+{% block title %}Mipangilio ya Malipo{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="mb-6">
+    <h1 class="text-3xl font-extrabold text-gray-900">&#128179; Mipangilio ya Malipo</h1>
+    <p class="text-gray-500 mt-1 text-base">Weka API za mobile money kwa {{ restaurant.name }}</p>
+</div>
+
+<!-- Info -->
+<div class="mb-5 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-xl text-sm text-yellow-900">
+    <strong>&#128204; Kumbuka:</strong> API za Mobile Money zinahitaji credentials kutoka kwa provider husika.
+    Weka credentials hapa baada ya kuzipata. Hadi hapo, malipo ya cash yanafanya kazi kikamilifu.
+</div>
+
+<!-- Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+    {% for m in methods %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <h3 class="font-extrabold text-lg text-gray-900">{{ m.label }}</h3>
+                <p class="text-xs text-gray-500 font-mono">{{ m.code }}</p>
+            </div>
+            {% if m.config.enabled %}
+            <span class="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">&#9679; Hai</span>
+            {% else %}
+            <span class="px-2.5 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded-full">&#9679; Bila</span>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'payment_config_save' m.code %}" class="space-y-3">
+            {% csrf_token %}
+
+            <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+                <input type="checkbox" name="enabled" {% if m.config.enabled %}checked{% endif %} class="w-4 h-4">
+                <span>Wezesha malipo haya</span>
+            </label>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">API Key</label>
+                <input type="text" name="api_key" value="{{ m.config.api_key }}"
+                       class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-orange-400 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">API Secret</label>
+                <input type="password" name="api_secret" value="{{ m.config.api_secret }}"
+                       class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-orange-400 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">Merchant ID</label>
+                <input type="text" name="merchant_id" value="{{ m.config.merchant_id }}"
+                       class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-orange-400 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">Callback URL</label>
+                <input type="url" name="callback_url" value="{{ m.config.callback_url }}"
+                       placeholder="https://..."
+                       class="w-full border-2 border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-orange-400 outline-none">
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-[#F47721] hover:opacity-90 text-white py-2.5 rounded-lg font-bold text-sm transition">
+                &#128190; Hifadhi {{ m.label }}
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Oda Zangu &#8211; {{ restaurant.name }}{% endblock %}
+{% block body %}
+<meta http-equiv="refresh" content="15">
+<div class="max-w-md mx-auto bg-white min-h-screen shadow-lg">
+    <div class="brand-navy text-white p-4 flex justify-between items-center">
+        <div>
+            <h1 class="text-lg font-bold">&#128203; Oda Zangu</h1>
+            <p class="text-xs text-white/80">{{ table.label }} &#183; {{ restaurant.name }}</p>
+        </div>
+        <span class="text-xs text-white/70">Auto-refresh 15s</span>
+    </div>
+
+    <div class="p-4">
+        <!-- Summary -->
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-4">
+            <div class="flex justify-between">
+                <div>
+                    <p class="text-xs text-gray-500">Jumla ya Oda</p>
+                    <p class="text-2xl font-extrabold text-navy">{{ orders|length }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-gray-500">Umelipa</p>
+                    <p class="text-2xl font-extrabold text-orange">TZS {{ total_spent|floatformat:0 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders list -->
+        <div class="space-y-3">
+            {% for o in orders %}
+            <div class="bg-white rounded-xl shadow-sm border-l-4
+                {% if o.status == 'COMPLETED' %}border-green-500
+                {% elif o.status == 'SERVED' %}border-teal-500
+                {% elif o.status == 'READY' %}border-purple-500
+                {% elif o.status == 'PREPARING' %}border-yellow-500
+                {% elif o.status == 'SUBMITTED' or o.status == 'ACCEPTED' %}border-blue-500
+                {% else %}border-gray-400{% endif %} p-4">
+
+                <div class="flex justify-between mb-2">
+                    <div>
+                        <p class="font-mono text-xs text-gray-500">{{ o.order_number }}</p>
+                        <p class="text-xs text-gray-500">{{ o.created_at|date:"d/m H:i" }}</p>
+                    </div>
+                    <span class="px-2 py-0.5 text-xs rounded-full font-semibold h-fit
+                        {% if o.status == 'COMPLETED' %}bg-green-100 text-green-700
+                        {% elif o.status == 'SERVED' %}bg-teal-100 text-teal-700
+                        {% elif o.status == 'READY' %}bg-purple-100 text-purple-700
+                        {% elif o.status == 'PREPARING' %}bg-yellow-100 text-yellow-700
+                        {% else %}bg-blue-100 text-blue-700{% endif %}">
+                        {{ o.get_status_display }}
+                    </span>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="flex items-center gap-1 my-3">
+                    {% with cur=o.status %}
+                    <div class="flex-1 h-1 rounded {% if cur in 'SUBMITTED,ACCEPTED,PREPARING,READY,SERVED,COMPLETED' %}bg-blue-500{% else %}bg-gray-200{% endif %}"></div>
+                    <div class="flex-1 h-1 rounded {% if cur in 'PREPARING,READY,SERVED,COMPLETED' %}bg-yellow-500{% else %}bg-gray-200{% endif %}"></div>
+                    <div class="flex-1 h-1 rounded {% if cur in 'READY,SERVED,COMPLETED' %}bg-purple-500{% else %}bg-gray-200{% endif %}"></div>
+                    <div class="flex-1 h-1 rounded {% if cur in 'SERVED,COMPLETED' %}bg-teal-500{% else %}bg-gray-200{% endif %}"></div>
+                    <div class="flex-1 h-1 rounded {% if cur == 'COMPLETED' %}bg-green-500{% else %}bg-gray-200{% endif %}"></div>
+                    {% endwith %}
+                </div>
+
+                <!-- Items -->
+                <div class="border-t pt-2 space-y-1">
+                    {% for it in o.items.all %}
+                    <div class="flex justify-between text-sm">
+                        <span>{{ it.quantity }}&#215; {{ it.name_snapshot }}</span>
+                        <span class="text-gray-500">TZS {{ it.line_total|floatformat:0 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="border-t mt-2 pt-2 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs text-gray-500">Malipo</p>
+                        <p class="text-sm font-semibold
+                            {% if o.payment_status == 'PAID' %}text-green-600
+                            {% else %}text-orange{% endif %}">
+                            {% if o.payment_status == 'PAID' %}&#9989; Imelipwa{% else %}&#9203; Inasubiri{% endif %}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500">Jumla</p>
+                        <p class="font-extrabold text-navy text-lg">TZS {{ o.total_amount|floatformat:0 }}</p>
+                    </div>
+                </div>
+
+                {% if o.payment_status == 'PAID' %}
+                <a href="{% url 'order_receipt' o.id %}" target="_blank"
+                   class="block mt-2 text-center text-sm bg-gray-100 rounded-lg py-2 font-semibold">
+                    &#129534; Angalia Risiti
+                </a>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center text-gray-400 py-12">
+                <p class="text-4xl mb-2">&#128203;</p>
+                <p>Hakuna oda bado.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-6 text-center">
+            <a href="{% url 'order_menu' token=table.qr_token.token %}" class="text-orange font-semibold">
+                &#8592; Rudi kwenye Menyu
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

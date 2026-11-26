@@ -1,0 +1,25 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ action }} Supplier{% endblock %}
+{% block page_title %}{{ action }} Supplier{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+    <form method="post" class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            {% if field.field.widget.input_type == 'checkbox' %}
+            <label class="flex items-center gap-2 text-sm font-medium">{{ field }} <span>{{ field.label }}</span></label>
+            {% else %}
+            <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% endif %}
+            {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex gap-2">
+            <button class="brand-orange text-white px-6 py-2.5 rounded-lg font-semibold">{{ action }}</button>
+            <a href="{% url 'suppliers_view' %}" class="px-6 py-2.5 bg-gray-200 rounded-lg">Ghairi</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{% block title %}Mipangilio{% endblock %}
+{% block page_title %}&#9881;&#65039; Mipangilio ya Mgahawa{% endblock %}
+{% block content %}
+<form method="post" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    {% csrf_token %}
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h2 class="font-bold text-lg mb-4">Taarifa za Mgahawa</h2>
+        <div class="space-y-3">
+            {% for field in rest_form %}
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h2 class="font-bold text-lg mb-4">Mipangilio ya Biashara</h2>
+        <div class="space-y-3">
+            {% for field in set_form %}
+            <div>
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <label class="flex items-center gap-2 text-sm">
+                    {{ field }} <span>{{ field.label }}</span>
+                </label>
+                {% else %}
+                <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% endif %}
+                {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="mt-6 brand-orange text-white px-6 py-2.5 rounded-lg font-semibold w-full">&#128190; Hifadhi Mipangilio</button>
+    </div>
+</form>
+{% endblock %}

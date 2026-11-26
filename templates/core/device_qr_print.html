@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>QR &#8211; {{ device.name }}</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; padding: 40px; text-align: center; background: #F9FAFB; }
+        .card { max-width: 500px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 2px solid #E5E7EB; }
+        .brand { font-size: 14px; color: #F47721; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+        .title { font-size: 32px; font-weight: 900; color: #142B45; margin: 0 0 8px 0; }
+        .subtitle { font-size: 16px; color: #6B7280; margin: 0 0 30px 0; }
+        .qr-box { display: inline-block; padding: 20px; background: white; border: 3px dashed #142B45; border-radius: 16px; margin-bottom: 20px; }
+        .qr-box img { display: block; width: 300px; height: 300px; }
+        .device-info { font-size: 14px; color: #374151; line-height: 1.8; margin-top: 20px; padding-top: 20px; border-top: 1px solid #E5E7EB; }
+        .device-info strong { color: #142B45; }
+        .url { font-size: 11px; color: #9CA3AF; word-break: break-all; margin-top: 10px; font-family: monospace; }
+        .badge { display: inline-block; padding: 6px 16px; background: #FEF3EC; color: #C2410C; border-radius: 20px; font-size: 12px; font-weight: 800; margin-bottom: 16px; }
+        .instructions { background: #EFF6FF; padding: 16px; border-radius: 12px; text-align: left; font-size: 13px; color: #1E40AF; margin-top: 24px; line-height: 1.6; }
+        @media print {
+            body { padding: 0; background: white; }
+            .card { box-shadow: none; border: none; }
+            .no-print { display: none !important; }
+        }
+        .no-print { margin-top: 30px; }
+        .no-print button { padding: 12px 30px; background: #F47721; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="brand">MDS Restaurant Manager</div>
+    <div class="badge">{{ device.get_device_type_display }}</div>
+    <h1 class="title">{{ device.name }}</h1>
+    <p class="subtitle">{{ restaurant.name }}</p>
+
+    <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data={{ request.scheme }}://{{ request.get_host }}{{ device_url }}?device={{ device.token }}"
+             alt="QR Code">
+    </div>
+
+    <div class="device-info">
+        <p><strong>&#9888;&#65039; Fungua QR hii kwenye simu:</strong></p>
+        <p>1. Fungua kamera au QR scanner kwenye simu</p>
+        <p>2. Scan QR hii</p>
+        <p>3. Ingia kwa credentials zako</p>
+        <p>4. Simu itafunguka moja kwa moja kwenye <strong>{{ device.get_device_type_display }}</strong></p>
+    </div>
+
+    <p class="url">{{ request.scheme }}://{{ request.get_host }}{{ device_url }}?device={{ device.token }}</p>
+
+    <div class="instructions">
+        <strong>&#128272; Usalama:</strong> QR hii ni ya kifaa hiki. Usiishirikishe. Meneja anaweza kuzima kifaa
+        kama kikipotea kupitia "Vifaa" ukurasa.
+    </div>
+</div>
+
+<div class="no-print">
+    <button onclick="window.print()">&#128424;&#65039; Chapisha QR</button>
+    <p style="margin-top: 16px; font-size: 12px; color: #9CA3AF;">
+        <a href="{% url 'devices_view' %}" style="color: #F47721; font-weight: 700;">&#8592; Rudi kwenye Vifaa</a>
+    </p>
+</div>
+
+</body>
+</html>

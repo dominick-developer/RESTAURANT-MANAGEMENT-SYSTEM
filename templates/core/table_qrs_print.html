@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>QR Codes &#8211; {{ restaurant.name }}</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card { border: 2px dashed #142B45; border-radius: 12px; padding: 16px; text-align: center; page-break-inside: avoid; }
+    .card h3 { margin: 0 0 8px 0; color: #142B45; font-size: 18px; }
+    .card p { margin: 4px 0; font-size: 11px; color: #666; }
+    .card img { width: 200px; height: 200px; }
+    @media print { .no-print { display: none; } }
+</style>
+</head><body>
+<h1 style="color:#142B45">{{ restaurant.name }} &#8211; Meza QR Codes</h1>
+<p class="no-print"><button onclick="window.print()" style="padding:10px 20px; background:#F47721; color:white; border:none; border-radius:6px; cursor:pointer;">&#128424;&#65039; Chapisha</button></p>
+<div class="grid">
+{% for t in tables %}
+    {% if t.qr_token %}
+    <div class="card">
+        <h3>{{ t.label }}</h3>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=http://127.0.0.1:8000/order/{{ t.qr_token.token }}/" alt="QR">
+        <p>Scan ili kuagiza</p>
+        <p style="word-break:break-all;font-size:9px">/order/{{ t.qr_token.token }}/</p>
+    </div>
+    {% endif %}
+{% endfor %}
+</div>
+</body></html>

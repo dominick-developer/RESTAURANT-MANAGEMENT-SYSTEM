@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Ripoti{% endblock %}
+{% block body %}
+<div class="flex">
+    <aside class="w-64 brand-navy text-white min-h-screen p-6">
+        <h1 class="text-xl font-bold mb-8">MDS Manager</h1>
+        <nav class="space-y-2 text-sm">
+            <a href="{% url 'dashboard' %}" class="block px-3 py-2 rounded hover:bg-white/10">&#128202; Dashboard</a>
+            <a href="{% url 'waiter_dashboard' %}" class="block px-3 py-2 rounded hover:bg-white/10">&#127869;&#65039; Waiter</a>
+            <a href="{% url 'kds_dashboard' %}" class="block px-3 py-2 rounded hover:bg-white/10">&#128104;&#8205;&#127859; Kitchen</a>
+            <a href="{% url 'cashier_dashboard' %}" class="block px-3 py-2 rounded hover:bg-white/10">&#128176; Cashier</a>
+            <a href="{% url 'reports' %}" class="block px-3 py-2 rounded bg-white/10">&#128200; Ripoti</a>
+            <a href="/admin/" class="block px-3 py-2 rounded hover:bg-white/10">&#9881;&#65039; Admin</a>
+            <a href="{% url 'logout' %}" class="block px-3 py-2 rounded hover:bg-white/10 mt-4 text-red-300">&#128682; Toka</a>
+        </nav>
+    </aside>
+    <main class="flex-1 p-8">
+        <h2 class="text-2xl font-bold text-navy mb-6">&#128200; Ripoti za Mauzo</h2>
+
+        <form method="get" class="mb-6 flex gap-3 items-end">
+            <div>
+                <label class="text-sm block mb-1">Kutoka</label>
+                <input type="date" name="from" value="{{ from_date }}" class="border rounded px-3 py-2">
+            </div>
+            <div>
+                <label class="text-sm block mb-1">Hadi</label>
+                <input type="date" name="to" value="{{ to_date }}" class="border rounded px-3 py-2">
+            </div>
+            <button class="brand-orange text-white px-6 py-2 rounded">Chuja</button>
+        </form>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Mauzo Yaliyolipwa</p>
+                <p class="text-2xl font-bold text-navy mt-1">TZS {{ total_sales|floatformat:0 }}</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Oda Zote</p>
+                <p class="text-2xl font-bold text-orange mt-1">{{ total_orders }}</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Wastani wa Oda</p>
+                <p class="text-2xl font-bold text-navy mt-1">TZS {{ avg_order|floatformat:0 }}</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Zilizokamilika</p>
+                <p class="text-2xl font-bold text-green-600 mt-1">{{ completed_orders }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <h3 class="font-bold mb-3">&#127942; Bidhaa Zinazouzwa Zaidi</h3>
+                <table class="w-full text-sm">
+                    <thead class="text-left text-gray-500 border-b">
+                        <tr><th class="py-2">Bidhaa</th><th class="text-right">Idadi</th><th class="text-right">Mapato</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for it in top_items %}
+                        <tr class="border-b">
+                            <td class="py-2">{{ it.name_snapshot }}</td>
+                            <td class="text-right">{{ it.qty }}</td>
+                            <td class="text-right">TZS {{ it.revenue|floatformat:0 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-center text-gray-400 py-4">Hakuna data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <h3 class="font-bold mb-3">&#128176; Malipo kwa Njia</h3>
+                <table class="w-full text-sm">
+                    <thead class="text-left text-gray-500 border-b">
+                        <tr><th class="py-2">Njia</th><th class="text-right">Idadi</th><th class="text-right">Kiasi</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for p in by_payment %}
+                        <tr class="border-b">
+                            <td class="py-2">{{ p.method }}</td>
+                            <td class="text-right">{{ p.count }}</td>
+                            <td class="text-right">TZS {{ p.total|floatformat:0 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-center text-gray-400 py-4">Hakuna data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Cart &#8211; {{ restaurant.name }}{% endblock %}
+{% block body %}
+<div class="brand-navy text-white sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
+        <a href="{% url 'order_menu' token=table.qr_token.token %}" class="text-2xl">&#8592;</a>
+        <div class="flex-1">
+            <h1 class="text-lg font-bold">{% if lang == "sw" %}Cart Yako{% else %}Your Cart{% endif %}</h1>
+            <p class="text-xs text-white/80">{{ table.label }} &#183; {{ restaurant.name }}</p>
+        </div>
+        <span class="text-sm bg-white/20 px-3 py-1 rounded-lg font-bold">{{ cart|length }}</span>
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto p-4 md:p-6">
+    {% if cart %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- LEFT: Items -->
+        <div class="lg:col-span-2 space-y-3">
+            {% for key, line in cart.items %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex justify-between items-start gap-3">
+                <div class="flex-1">
+                    <p class="font-extrabold text-lg text-navy">
+                        {% if lang == "sw" and line.name_sw %}{{ line.name_sw }}{% else %}{{ line.name }}{% endif %}
+                        {% if line.variant_name %}<span class="text-gray-500 text-sm font-normal">({{ line.variant_name }})</span>{% endif %}
+                    </p>
+                    {% if line.notes %}
+                    <p class="text-sm text-orange mt-1">&#128221; {{ line.notes }}</p>
+                    {% endif %}
+                    <p class="text-sm text-gray-600 mt-2">{{ line.quantity }} &#215; TZS {{ line.unit_price|floatformat:0 }}</p>
+                </div>
+                <p class="font-extrabold text-orange text-xl whitespace-nowrap">TZS {% widthratio line.unit_price 1 line.quantity as line_total %}{{ line_total|floatformat:0 }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- RIGHT: Summary + Payment -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sticky top-24">
+                <h3 class="font-extrabold text-lg text-navy mb-4">{% if lang == "sw" %}Muhtasari{% else %}Summary{% endif %}</h3>
+                <div class="space-y-2 mb-4">
+                    <div class="flex justify-between text-sm"><span class="text-gray-600">Subtotal</span><span class="font-semibold">TZS {{ subtotal|floatformat:0 }}</span></div>
+                    {% if tax > 0 %}<div class="flex justify-between text-sm"><span class="text-gray-600">VAT</span><span class="font-semibold">TZS {{ tax|floatformat:0 }}</span></div>{% endif %}
+                    {% if service > 0 %}<div class="flex justify-between text-sm"><span class="text-gray-600">Service</span><span class="font-semibold">TZS {{ service|floatformat:0 }}</span></div>{% endif %}
+                    <div class="flex justify-between font-extrabold text-xl border-t pt-3 mt-3">
+                        <span>JUMLA</span>
+                        <span class="text-orange">TZS {{ total|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Payment Form (full width) -->
+    <form method="post" action="{% url 'order_checkout' token=table.qr_token.token %}" class="mt-6 space-y-4">
+        {% csrf_token %}
+
+        <!-- Customer Info -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-extrabold text-lg text-navy mb-4">{% if lang == "sw" %}Taarifa zako{% else %}Your Info{% endif %}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input type="text" name="customer_name"
+                       placeholder="{% if lang == 'sw' %}Jina (si lazima){% else %}Name (optional){% endif %}"
+                       class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none">
+                <input type="tel" name="customer_phone" id="customer_phone"
+                       placeholder="{% if lang == 'sw' %}Simu (kwa malipo ya simu){% else %}Phone (for mobile money){% endif %}"
+                       class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none">
+            </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-extrabold text-lg text-navy mb-4">{% if lang == "sw" %}Jinsi ya Kulipa{% else %}How to Pay{% endif %}</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+                {% if digital_methods %}
+                <label class="block border-2 border-gray-200 rounded-2xl p-4 cursor-pointer hover:border-orange-300 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50 transition">
+                    <div class="flex items-start gap-3">
+                        <input type="radio" name="payment_choice" value="PAY_NOW" class="mt-1 w-5 h-5">
+                        <div class="flex-1">
+                            <p class="font-extrabold text-base">&#128241; {% if lang == "sw" %}Lipa Sasa{% else %}Pay Now{% endif %}</p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                {% if lang == "sw" %}Maliza malipo kwa simu. Oda itaanza baada ya malipo kuthibitishwa.{% else %}Complete payment via mobile. Order starts after verification.{% endif %}
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                {% for m in digital_methods %}
+                                <label class="inline-flex items-center gap-1.5 bg-white border-2 border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold cursor-pointer has-[:checked]:border-orange-500 has-[:checked]:bg-orange-100">
+                                    <input type="radio" name="payment_method" value="{{ m.code }}">
+                                    {{ m.name }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </label>
+                {% endif %}
+
+                <label class="block border-2 border-gray-200 rounded-2xl p-4 cursor-pointer hover:border-orange-300 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50 transition">
+                    <div class="flex items-start gap-3">
+                        <input type="radio" name="payment_choice" value="PAY_LATER" checked class="mt-1 w-5 h-5">
+                        <div class="flex-1">
+                            <p class="font-extrabold text-base">&#128181; {% if lang == "sw" %}Lipa Baadaye{% else %}Pay Later{% endif %}</p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                {% if lang == "sw" %}Oda inaanza mara moja. Lipa kwa mhudumu/cashier baada ya kula.{% else %}Order starts right away. Pay waiter/cashier after eating.{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </label>
+
+            </div>
+        </div>
+
+        <button type="submit"
+                class="w-full brand-orange text-white py-4 rounded-2xl font-extrabold text-xl shadow-lg hover:opacity-95 transition">
+            &#10003; {% if lang == "sw" %}Tuma Oda{% else %}Place Order{% endif %} &#8212; TZS {{ total|floatformat:0 }}
+        </button>
+    </form>
+
+    {% else %}
+    <div class="text-center text-gray-400 py-20 bg-white rounded-2xl shadow-sm">
+        <p class="text-6xl mb-4">&#128722;</p>
+        <p class="text-lg font-medium">{% if lang == "sw" %}Cart yako ni tupu.{% else %}Your cart is empty.{% endif %}</p>
+        <a href="{% url 'order_menu' token=table.qr_token.token %}"
+           class="inline-block mt-4 brand-orange text-white px-8 py-3 rounded-xl font-extrabold">
+            &#8592; {% if lang == "sw" %}Rudi kwenye Menyu{% else %}Back to Menu{% endif %}
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

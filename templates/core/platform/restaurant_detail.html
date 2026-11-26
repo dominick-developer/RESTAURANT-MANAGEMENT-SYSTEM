@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }} &#8211; MDS Platform{% endblock %}
+{% block body %}
+<div class="flex min-h-screen bg-gray-50">
+    {% include "core/platform/_sidebar.html" %}
+
+    <main class="flex-1 overflow-y-auto">
+        <div class="max-w-5xl mx-auto px-6 py-6 md:px-8 md:py-8">
+
+            <a href="{% url 'platform_restaurants' %}" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-orange-600 font-semibold mb-4">
+                &#8592; Rudi kwa Restaurants
+            </a>
+
+            <!-- Header Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+                <div class="flex justify-between items-start flex-wrap gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-500 flex items-center justify-center text-3xl text-white">
+                            &#127978;
+                        </div>
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900">{{ restaurant.name }}</h1>
+                            <p class="text-gray-500 mt-1">{{ restaurant.get_category_display }} &#183; {{ restaurant.region }}, {{ restaurant.district }}</p>
+                            <p class="text-sm text-gray-400 mt-1">{{ restaurant.phone }} &#183; {{ restaurant.email }}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        {% if restaurant.status == "ACTIVE" %}
+                        <span class="px-3 py-1.5 bg-green-100 text-green-700 text-sm font-bold rounded-full">&#9679; Active</span>
+                        {% else %}
+                        <span class="px-3 py-1.5 bg-red-100 text-red-700 text-sm font-bold rounded-full">&#9679; {{ restaurant.status }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2 mt-6 pt-6 border-t border-gray-100">
+                    {% if restaurant.status == "ACTIVE" %}
+                    <form method="post" action="{% url 'platform_restaurant_action' restaurant.id 'suspend' %}"
+                          onsubmit="return confirm('Simamisha {{ restaurant.name }}? Hawataweza kuingia kwenye mfumo.');">
+                        {% csrf_token %}
+                        <button class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition">
+                            &#128683; Simamisha Restaurant
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'platform_restaurant_action' restaurant.id 'activate' %}">
+                        {% csrf_token %}
+                        <button class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition">
+                            &#10003; Wezesha Restaurant
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="/admin/core/restaurant/{{ restaurant.id }}/change/" target="_blank"
+                       class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-bold text-sm transition">
+                        &#128295; Django Admin
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Staff Active</p>
+                    <p class="text-2xl font-extrabold text-gray-900">{{ stats.employees }}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Meza</p>
+                    <p class="text-2xl font-extrabold text-gray-900">{{ stats.tables }}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Menu Items</p>
+                    <p class="text-2xl font-extrabold text-gray-900">{{ stats.menu_items }}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Oda Leo</p>
+                    <p class="text-2xl font-extrabold text-gray-900">{{ stats.orders_today }}</p>
+                </div>
+            </div>
+
+            <!-- Info Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Info -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-extrabold text-gray-900 mb-4">Taarifa za Restaurant</h2>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <dt class="text-sm text-gray-500">Category</dt>
+                            <dd class="text-sm font-semibold text-gray-900">{{ restaurant.get_category_display }}</dd>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <dt class="text-sm text-gray-500">Region</dt>
+                            <dd class="text-sm font-semibold text-gray-900">{{ restaurant.region }}</dd>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <dt class="text-sm text-gray-500">District</dt>
+                            <dd class="text-sm font-semibold text-gray-900">{{ restaurant.district }}</dd>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <dt class="text-sm text-gray-500">Address</dt>
+                            <dd class="text-sm font-semibold text-gray-900 text-right">{{ restaurant.address }}</dd>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <dt class="text-sm text-gray-500">Simu</dt>
+                            <dd class="text-sm font-semibold text-gray-900">{{ restaurant.phone }}</dd>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <dt class="text-sm text-gray-500">Email</dt>
+                            <dd class="text-sm font-semibold text-gray-900">{{ restaurant.email }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-500">Ilianzishwa</dt>
+                            <dd class="text-sm font-semibold text-gray-900">{{ restaurant.created_at|date:"d F Y" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Owner -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-extrabold text-gray-900 mb-4">Mmiliki / Owner</h2>
+                    {% if owner %}
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#142B45] to-[#1e3a5f] flex items-center justify-center text-white font-bold">
+                            {{ owner.user.full_name|first|upper }}
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-900">{{ owner.user.full_name }}</p>
+                            <p class="text-sm text-gray-500">{{ owner.user.email }}</p>
+                            <p class="text-xs text-gray-400">{{ owner.user.phone|default:"Hana simu" }}</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-3 text-xs text-gray-600">
+                        Kama mmiliki hawezi kuingia, tumia Django admin kubadilisha password.
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-gray-400">Hakuna owner aliyeandikishwa.</p>
+                    {% endif %}
+
+                    <div class="mt-6 pt-4 border-t border-gray-100">
+                        <h3 class="text-sm font-bold text-gray-700 mb-2">Jumla ya Oda</p>
+                        <p class="text-2xl font-extrabold text-gray-900">{{ stats.orders_total }}</p>
+                        <p class="text-xs text-gray-500 mt-1">Tangu restaurant ianzishwe</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mt-6">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-lg font-extrabold text-gray-900">Activity ya Karibuni</h2>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    {% for log in activity %}
+                    <div class="px-6 py-3 flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-900">{{ log.details }}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">{{ log.user_label }} &#183; {{ log.action }} &#183; {{ log.entity_type }}</p>
+                        </div>
+                        <span class="text-xs text-gray-400">{{ log.created_at|date:"d/m H:i" }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="px-6 py-8 text-center text-gray-400 text-sm">Hakuna activity.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+{% endblock %}
