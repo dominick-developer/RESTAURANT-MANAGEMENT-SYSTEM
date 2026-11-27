@@ -56,7 +56,11 @@
             <!-- Image -->
             {% if item.image %}
             <div class="aspect-video bg-gray-100 overflow-hidden">
-                <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="w-full h-full object-cover">
+                {% if item.image %}
+    <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="w-full h-full object-cover">
+{% else %}
+    <div class="menu-img-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:8px;">🍽️</div>
+{% endif %}
             </div>
             {% else %}
             <div class="aspect-video bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-6xl">
