@@ -586,7 +586,7 @@ def menu_item_toggle(request, item_id):
     if request.method == "POST":
         item.active = not item.active
         item.save()
-        log_action(request.user, restaurant, "UPDATE", "MenuItem", entity_id=item.id, details=f"Bidhaa {item.name_en} â†’ active={item.active}", request=request)
+        log_action(request.user, restaurant, "UPDATE", "MenuItem", entity_id=item.id, details=f"Bidhaa {item.name_en} → active={item.active}", request=request)
     return redirect("menu_view")
 
 
