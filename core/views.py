@@ -3,6 +3,8 @@ from decimal import Decimal
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView as BaseLoginView
+from django.utils.decorators import method_decorator
+from django_ratelimit.decorators import ratelimit
 from django.contrib import messages
 from django.utils import timezone
 from django.db import transaction
@@ -26,6 +28,7 @@ def _role_required(user, allowed_roles):
     return hasattr(user, "employee") and user.employee.role in allowed_roles
 
 
+@method_decorator(ratelimit(key='ip', rate='5/m', method='POST', block=True), name='post')
 class LoginView(BaseLoginView):
     template_name = "core/login.html"
 
@@ -206,6 +209,7 @@ def order_menu(request, token):
     })
 
 
+@ratelimit(key='ip', rate='30/m', method='POST', block=True)
 def order_add(request, token, item_id):
     table = _get_table_by_token(token)
     if not table or request.method != "POST":
@@ -253,6 +257,7 @@ def order_cart(request, token):
     })
 
 
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def order_checkout(request, token):
     table = _get_table_by_token(token)
     if not table or request.method != "POST":

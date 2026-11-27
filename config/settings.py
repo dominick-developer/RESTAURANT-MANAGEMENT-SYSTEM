@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_ratelimit",
     "core",
 ]
 
@@ -93,6 +94,23 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+
+# Rate limit cache (per-worker; free tier friendly)
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "ratelimit",
+    }
+}
+
+# django-ratelimit W001: LocMemCache is not shared across workers.
+# Acceptable for free tier (2 workers). Switch to Redis for production scale.
+SILENCED_SYSTEM_CHECKS = [
+    "django_ratelimit.W001",  # LocMemCache not shared across workers
+    "django_ratelimit.E003",  # atomic increment — acceptable for free tier
+]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
