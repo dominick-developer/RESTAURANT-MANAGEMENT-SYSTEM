@@ -6,4 +6,5 @@ class CoreConfig(AppConfig):
     name = "core"
 
     def ready(self):
+        from . import signals  # noqa: F401
         import core.signals  # noqa

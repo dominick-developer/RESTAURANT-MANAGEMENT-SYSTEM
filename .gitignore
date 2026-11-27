@@ -12,3 +12,20 @@ media/
 .DS_Store
 .vscode/
 .idea/
+
+# Dev scripts (Awamu 1-3) - usipush
+fix_awamu*.py
+fix_ondoa_cloudinary.py
+fix_js_emojis.py
+fix_*.py
+
+# Backups & snapshots - usipush
+backups/
+*.bak
+system_snapshot.txt
+deploy_check.txt
+
+# Test outputs
+.pytest_cache/
+.coverage
+htmlcov/

@@ -75,3 +75,14 @@ def _deduct_recipe_inventory(order, user_label="System"):
 def models_stock_sub(current, qty):
     from decimal import Decimal
     return (current or Decimal("0")) - (qty or Decimal("0"))
+
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from .models import Restaurant, RestaurantSettings
+
+
+@receiver(post_save, sender=Restaurant)
+def ensure_restaurant_settings(sender, instance, created, **kwargs):
+    if created:
+        RestaurantSettings.objects.get_or_create(restaurant=instance)

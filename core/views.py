@@ -35,12 +35,6 @@ class LoginView(BaseLoginView):
             return "/platform/"
         return super().get_success_url()
 
-    def get_success_url(self):
-        user = self.request.user
-        if getattr(user, "is_platform_admin", False):
-            return "/platform/"
-        return super().get_success_url()
-
 
 def home(request):
     if not request.user.is_authenticated:
@@ -275,9 +269,22 @@ def order_checkout(request, token):
     with transaction.atomic():
         subtotal = Decimal("0")
         lines = []
+        removed = []
         for line in cart.values():
-            item = MenuItem.objects.get(id=line["item_id"], restaurant=restaurant, availability="AVAILABLE", active=True)
-            variant = MenuItemVariant.objects.get(id=line["variant_id"]) if line["variant_id"] else None
+            item = MenuItem.objects.filter(
+                id=line["item_id"], restaurant=restaurant,
+                availability="AVAILABLE", active=True,
+            ).first()
+            if not item:
+                removed.append(line["name"])
+                continue
+
+            variant = None
+            if line["variant_id"]:
+                variant = MenuItemVariant.objects.filter(
+                    id=line["variant_id"], item=item, active=True,
+                ).first()
+
             unit_price = item.price + (variant.price_delta if variant else Decimal("0"))
             line_total = unit_price * line["quantity"]
             subtotal += line_total
@@ -286,6 +293,13 @@ def order_checkout(request, token):
                 "unit_price": unit_price, "quantity": line["quantity"],
                 "line_total": line_total, "notes": line["notes"],
             })
+
+        if not lines:
+            messages.error(request, "Bidhaa zote kwenye cart hazipatikani sasa. Tafadhali ongeza tena.")
+            return redirect("order_menu", token=token)
+
+        if removed:
+            messages.warning(request, "Bidhaa hizi hazipatikani na zimeondolewa: " + ", ".join(removed))
 
         tax = (subtotal * settings.tax_pct / 100) if settings else Decimal("0")
         service = (subtotal * settings.service_charge_pct / 100) if settings else Decimal("0")

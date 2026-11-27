@@ -2,6 +2,7 @@ import uuid
 from decimal import Decimal
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
+from django.utils import timezone
 
 
 class UserManager(BaseUserManager):
@@ -250,10 +251,17 @@ class Order(models.Model):
 
     @staticmethod
     def next_order_number(restaurant):
-        from django.utils import timezone
+        from django.db import transaction
+        from django.db.models import Max
         year = timezone.now().year
-        last = Order.objects.filter(restaurant=restaurant, order_number__startswith=f"ORD-{year}-").count()
-        return f"ORD-{year}-{str(last + 1).zfill(6)}"
+        prefix = f"ORD-{year}-"
+        with transaction.atomic():
+            Restaurant.objects.select_for_update().get(pk=restaurant.pk)
+            last = Order.objects.filter(
+                restaurant=restaurant, order_number__startswith=prefix
+            ).aggregate(m=Max("order_number"))["m"]
+        n = int(last.split("-")[-1]) + 1 if last else 1
+        return f"{prefix}{str(n).zfill(6)}"
 
 
 class OrderItem(models.Model):
@@ -497,10 +505,17 @@ class PurchaseOrder(models.Model):
 
     @staticmethod
     def next_number(restaurant):
-        from django.utils import timezone
+        from django.db import transaction
+        from django.db.models import Max
         year = timezone.now().year
-        last = PurchaseOrder.objects.filter(restaurant=restaurant, po_number__startswith=f"PO-{year}-").count()
-        return f"PO-{year}-{str(last + 1).zfill(5)}"
+        prefix = f"PO-{year}-"
+        with transaction.atomic():
+            Restaurant.objects.select_for_update().get(pk=restaurant.pk)
+            last = PurchaseOrder.objects.filter(
+                restaurant=restaurant, po_number__startswith=prefix
+            ).aggregate(m=Max("po_number"))["m"]
+        n = int(last.split("-")[-1]) + 1 if last else 1
+        return f"{prefix}{str(n).zfill(5)}"
 
 
 class PurchaseOrderItem(models.Model):
