@@ -1,27 +1,176 @@
+﻿{% load static %}
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>QR Codes &#8211; {{ restaurant.name }}</title>
-<style>
-    body { font-family: Arial, sans-serif; padding: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .card { border: 2px dashed #142B45; border-radius: 12px; padding: 16px; text-align: center; page-break-inside: avoid; }
-    .card h3 { margin: 0 0 8px 0; color: #142B45; font-size: 18px; }
-    .card p { margin: 4px 0; font-size: 11px; color: #666; }
-    .card img { width: 200px; height: 200px; }
-    @media print { .no-print { display: none; } }
-</style>
-</head><body>
-<h1 style="color:#142B45">{{ restaurant.name }} &#8211; Meza QR Codes</h1>
-<p class="no-print"><button onclick="window.print()" style="padding:10px 20px; background:#F47721; color:white; border:none; border-radius:6px; cursor:pointer;">&#128424;&#65039; Chapisha</button></p>
-<div class="grid">
-{% for t in tables %}
-    {% if t.qr_token %}
-    <div class="card">
-        <h3>{{ t.label }}</h3>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=http://127.0.0.1:8000/order/{{ t.qr_token.token }}/" alt="QR">
-        <p>Scan ili kuagiza</p>
-        <p style="word-break:break-all;font-size:9px">/order/{{ t.qr_token.token }}/</p>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Table QR Stands - {{ restaurant.name }}</title>
+    <style>
+        /* Print Styles */
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        /* The Physical Stand Design */
+        .qr-stand {
+            width: 300px;
+            height: 450px;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            color: #ffffff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            page-break-inside: avoid;
+        }
+
+        /* Header Text */
+        .header-text {
+            margin-top: 10px;
+        }
+        .scan-to {
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-weight: 400;
+            color: #b3b3b3;
+            margin: 0 0 5px 0;
+        }
+        .see-menu {
+            font-size: 26px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        /* The QR Container */
+        .qr-container {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .qr-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .phone-icon {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #b3b3b3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .phone-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: #b3b3b3;
+        }
+        .thank-you {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: #b3b3b3;
+            margin: 0;
+        }
+
+        /* Table Label (Jina la Meza) - Imewekwa nyuma kwa ajili ya staff */
+        .table-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        /* Print specific overrides */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                display: block;
+            }
+            .qr-stand {
+                box-shadow: none;
+                page-break-after: always;
+                margin: 0 auto 20px auto;
+            }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" style="width: 100%; text-align: center; margin-bottom: 20px;">
+        <button onclick="window.print()" style="padding: 12px 24px; font-size: 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
+            🖨️ Print QR Codes
+        </button>
+        <p style="color: #666; font-size: 14px;">Print na ukate kando ya mistari. Weka kwenye stand za plastiki.</p>
     </div>
-    {% endif %}
-{% endfor %}
-</div>
-</body></html>
+
+    {% for table in tables %}
+    <div class="qr-stand">
+        <div class="header-text">
+            <p class="scan-to">SCAN TO</p>
+            <h1 class="see-menu">SEE MENU</h1>
+        </div>
+
+        <div class="qr-container">
+            {# Kama una QR image field, tumia hii: #}
+            {% if table.qr_token.qr_image %}
+                <img src="{{ table.qr_token.qr_image.url }}" alt="QR Code">
+            {% else %}
+                {# Fallback kama unatumia JS library au API ya nje kwa QR #}
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ request.scheme }}://{{ request.get_host }}{% url 'order_menu' token=table.qr_token.token %}" alt="QR Code">
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <div class="phone-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/>
+                </svg>
+            </div>
+            <p class="thank-you">THANK YOU</p>
+        </div>
+        
+        {# Imeandikwa kwa ndogo ili staff ajue ni meza gani wakati wa kuchapisha #}
+        <div class="table-label">{{ table.label }}</div>
+    </div>
+    {% endfor %}
+
+</body>
+</html>
