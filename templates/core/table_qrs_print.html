@@ -38,6 +38,7 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             border: 1px solid #333;
             page-break-inside: avoid;
+            position: relative;
         }
 
         /* Header Text */
@@ -149,13 +150,7 @@
         </div>
 
         <div class="qr-container">
-            {# Kama una QR image field, tumia hii: #}
-            {% if table.qr_token.qr_image %}
-                <img src="{{ table.qr_token.qr_image.url }}" alt="QR Code">
-            {% else %}
-                {# Fallback kama unatumia JS library au API ya nje kwa QR #}
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ request.scheme }}://{{ request.get_host }}{% url 'order_menu' token=table.qr_token.token %}" alt="QR Code">
-            {% endif %}
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ request.scheme }}://{{ request.get_host }}{% url 'order_menu' token=table.qr_token.token %}" alt="QR Code">
         </div>
 
         <div class="footer">
@@ -167,7 +162,6 @@
             <p class="thank-you">THANK YOU</p>
         </div>
         
-        {# Imeandikwa kwa ndogo ili staff ajue ni meza gani wakati wa kuchapisha #}
         <div class="table-label">{{ table.label }}</div>
     </div>
     {% endfor %}

@@ -199,11 +199,20 @@ def order_menu(request, token):
         return render(request, "core/invalid_qr.html", status=404)
 
     restaurant = table.restaurant
+    
+    # Defensive: kama settings hazipo, zitengenezwe
+    from .models import RestaurantSettings
+    RestaurantSettings.objects.get_or_create(restaurant=restaurant)
+
     categories = restaurant.categories.prefetch_related(
         "items__variants"
     ).filter(items__active=True, items__availability="AVAILABLE").distinct()
 
+    # Defensive: Hakikisha cart ni dictionary
     cart = request.session.get(f"cart_{token}", {})
+    if not isinstance(cart, dict):
+        cart = {}
+
     return render(request, "core/order_menu.html", {
         "restaurant": restaurant, "table": table, "categories": categories, "cart": cart,
     })
