@@ -4,29 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <title>Table QR Stands - {{ restaurant.name }}</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        /* Print Styles */
-        @page {
-            size: A4;
-            margin: 15mm;
-        }
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            background: #f0f0f0;
+            background: #f4f4f5;
             margin: 0;
-            padding: 20px;
+            padding: 30px;
             display: flex;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 30px;
             justify-content: center;
         }
 
-        /* The Physical Stand Design */
+        /* DESIGN MPYA: Nyeupe na Mapambo */
         .qr-stand {
-            width: 300px;
-            height: 450px;
-            background-color: #1a1a1a;
-            border-radius: 12px;
+            width: 320px;
+            height: 480px;
+            background-color: #ffffff;
+            border-radius: 16px;
             padding: 30px 20px;
             box-sizing: border-box;
             display: flex;
@@ -34,62 +30,105 @@
             align-items: center;
             justify-content: space-between;
             text-align: center;
-            color: #ffffff;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            border: 1px solid #333;
-            page-break-inside: avoid;
+            color: #1a1a1a;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
             position: relative;
+            overflow: hidden;
         }
 
-        /* Header Text */
-        .header-text {
+        /* Mapambo ya nyuma (Vichorochoro) */
+        .qr-stand::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 150px;
+            height: 150px;
+            background: #fef3c7;
+            border-radius: 50%;
+            opacity: 0.5;
+            z-index: 0;
+        }
+        .qr-stand::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: -40px;
+            width: 120px;
+            height: 120px;
+            background: #dbeafe;
+            border-radius: 50%;
+            opacity: 0.5;
+            z-index: 0;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .restaurant-name {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #6b7280;
             margin-top: 10px;
+        }
+
+        .header-text {
+            margin-top: 15px;
         }
         .scan-to {
             font-size: 14px;
-            letter-spacing: 2px;
-            font-weight: 400;
-            color: #b3b3b3;
+            letter-spacing: 3px;
+            font-weight: 500;
+            color: #9ca3af;
             margin: 0 0 5px 0;
         }
         .see-menu {
-            font-size: 26px;
-            letter-spacing: 1.5px;
-            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: 1px;
+            font-weight: 800;
             margin: 0;
-            color: #ffffff;
+            color: #111827;
         }
 
-        /* The QR Container */
         .qr-container {
             background-color: #ffffff;
-            padding: 15px;
+            padding: 12px;
             border-radius: 12px;
-            width: 220px;
-            height: 220px;
+            border: 2px solid #f3f4f6;
+            width: 200px;
+            height: 200px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 20px 0;
+            margin: 15px 0;
         }
         .qr-container img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            display: block;
         }
 
-        /* Footer */
         .footer {
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
         .phone-icon {
-            width: 32px;
-            height: 32px;
-            border: 2px solid #b3b3b3;
+            width: 36px;
+            height: 36px;
+            background: #f3f4f6;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -97,74 +136,118 @@
             margin-bottom: 10px;
         }
         .phone-icon svg {
-            width: 16px;
-            height: 16px;
-            fill: #b3b3b3;
+            width: 18px;
+            height: 18px;
+            fill: #6b7280;
         }
         .thank-you {
             font-size: 12px;
-            letter-spacing: 1.5px;
-            color: #b3b3b3;
+            letter-spacing: 2px;
+            color: #9ca3af;
             margin: 0;
+            font-weight: 600;
         }
 
-        /* Table Label (Jina la Meza) - Imewekwa nyuma kwa ajili ya staff */
         .table-label {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 12px;
-            color: #555;
+            top: 15px;
+            right: 15px;
+            background: #111827;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 2;
         }
 
-        /* Print specific overrides */
+        /* Vitufe vya Download na Print */
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+        .btn {
+            padding: 10px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-print { background: #2563eb; color: white; }
+        .btn-download { background: #059669; color: white; }
+
         @media print {
-            body {
-                background: none;
-                padding: 0;
-                display: block;
-            }
+            body { background: white; padding: 0; }
+            .controls, .no-print { display: none !important; }
             .qr-stand {
                 box-shadow: none;
                 page-break-after: always;
-                margin: 0 auto 20px auto;
+                border: 1px solid #ccc;
+                margin: 0 auto;
             }
-            .no-print { display: none; }
         }
     </style>
 </head>
 <body>
 
     <div class="no-print" style="width: 100%; text-align: center; margin-bottom: 20px;">
-        <button onclick="window.print()" style="padding: 12px 24px; font-size: 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
-            🖨️ Print QR Codes
+        <button onclick="window.print()" class="btn btn-print" style="margin: 0 auto;">
+            🖨️ Print All QR Codes
         </button>
-        <p style="color: #666; font-size: 14px;">Print na ukate kando ya mistari. Weka kwenye stand za plastiki.</p>
+        <p style="color: #666; font-size: 14px; margin-top: 10px;">Au tumia kitufe cha kijani ku-download picha moja moja.</p>
     </div>
 
     {% for table in tables %}
-    <div class="qr-stand">
-        <div class="header-text">
-            <p class="scan-to">SCAN TO</p>
-            <h1 class="see-menu">SEE MENU</h1>
-        </div>
+    <div>
+        <div class="qr-stand" id="qr-{{ table.id }}">
+            <div class="content-wrapper">
+                <div class="restaurant-name">{{ restaurant.name }}</div>
 
-        <div class="qr-container">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ request.scheme }}://{{ request.get_host }}{% url 'order_menu' token=table.qr_token.token %}" alt="QR Code">
-        </div>
+                <div class="header-text">
+                    <p class="scan-to">SCAN TO</p>
+                    <h1 class="see-menu">SEE MENU</h1>
+                </div>
 
-        <div class="footer">
-            <div class="phone-icon">
-                <svg viewBox="0 0 24 24">
-                    <path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/>
-                </svg>
+                <div class="qr-container">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data={{ request.scheme }}://{{ request.get_host }}{% url 'order_menu' token=table.qr_token.token %}" alt="QR Code">
+                </div>
+
+                <div class="footer">
+                    <div class="phone-icon">
+                        <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                    </div>
+                    <p class="thank-you">THANK YOU</p>
+                </div>
             </div>
-            <p class="thank-you">THANK YOU</p>
+            <div class="table-label">{{ table.label }}</div>
         </div>
         
-        <div class="table-label">{{ table.label }}</div>
+        <!-- Kitufe cha Download -->
+        <div class="controls no-print">
+            <button class="btn btn-download" onclick="downloadQR('{{ table.id }}', '{{ table.label }}')">
+                ⬇️ Download {{ table.label }}
+            </button>
+        </div>
     </div>
     {% endfor %}
 
+    <script>
+        function downloadQR(tableId, label) {
+            const element = document.getElementById('qr-' + tableId);
+            html2canvas(element, { scale: 3, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `QR_Table_${label}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+    </script>
 </body>
 </html>

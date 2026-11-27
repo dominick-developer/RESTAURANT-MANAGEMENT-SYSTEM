@@ -194,27 +194,42 @@ def _get_table_by_token(token):
 
 
 def order_menu(request, token):
-    table = _get_table_by_token(token)
+    from django.db import transaction
+    from .models import RestaurantSettings
+    try:
+        table = _get_table_by_token(token)
+    except Exception:
+        table = None
+
     if not table:
         return render(request, "core/invalid_qr.html", status=404)
 
     restaurant = table.restaurant
     
-    # Defensive: kama settings hazipo, zitengenezwe
-    from .models import RestaurantSettings
-    RestaurantSettings.objects.get_or_create(restaurant=restaurant)
+    # Kinga: Hakikisha settings zipo
+    try:
+        RestaurantSettings.objects.get_or_create(restaurant=restaurant)
+    except Exception:
+        pass
 
-    categories = restaurant.categories.prefetch_related(
-        "items__variants"
-    ).filter(items__active=True, items__availability="AVAILABLE").distinct()
+    # Kinga: categories
+    try:
+        categories = restaurant.categories.prefetch_related(
+            "items__variants"
+        ).filter(items__active=True, items__availability="AVAILABLE").distinct()
+    except Exception:
+        categories = []
 
-    # Defensive: Hakikisha cart ni dictionary
+    # Kinga: cart
     cart = request.session.get(f"cart_{token}", {})
     if not isinstance(cart, dict):
         cart = {}
 
     return render(request, "core/order_menu.html", {
-        "restaurant": restaurant, "table": table, "categories": categories, "cart": cart,
+        "restaurant": restaurant, 
+        "table": table, 
+        "categories": categories, 
+        "cart": cart,
     })
 
 
