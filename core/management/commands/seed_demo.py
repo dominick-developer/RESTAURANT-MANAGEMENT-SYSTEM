@@ -80,11 +80,22 @@ class Command(BaseCommand):
     def _areas_and_tables(self, r):
         area, _ = DiningArea.objects.get_or_create(restaurant=r, name="Main Hall")
         vip, _ = DiningArea.objects.get_or_create(restaurant=r, name="VIP Section")
-        tables = [
-            ("T1", 4, area), ("T2", 4, area), ("T3", 4, area),
-            ("T4", 6, area), ("T5", 6, area), ("T6", 2, area),
-            ("VIP1", 8, vip), ("VIP2", 10, vip),
-        ]
+
+        # Safisha meza za awali (T1-T6, VIP1-VIP2) zisizo na sessions
+        LEGACY = ["T1", "T2", "T3", "T4", "T5", "T6", "VIP1", "VIP2"]
+        for label in LEGACY:
+            t = RestaurantTable.objects.filter(restaurant=r, label=label).first()
+            if t and not t.sessions.exists():
+                t.delete()
+
+        # Meza 30: T01-T20 Main Hall, V01-V10 VIP
+        tables = []
+        for i in range(1, 21):
+            cap = 4 if i <= 10 else (6 if i <= 15 else 8)
+            tables.append((f"T{i:02d}", cap, area))
+        for i in range(1, 11):
+            tables.append((f"V{i:02d}", 8, vip))
+
         for label, cap, ar in tables:
             t, _ = RestaurantTable.objects.get_or_create(
                 restaurant=r, label=label,
