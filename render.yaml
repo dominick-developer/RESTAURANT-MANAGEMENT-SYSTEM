@@ -1,32 +1,15 @@
-services:
+﻿services:
   - type: web
-    name: mds-restaurant-manager
+    name: restaurant-management-system-7xy0
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: |
       pip install --upgrade pip
       pip install -r requirements.txt
       python manage.py collectstatic --noinput
       python manage.py migrate
+      python manage.py seed_demo
     startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
-      - key: DEBUG
-        value: "False"
-      - key: SECRET_KEY
-        generateValue: true
-      - key: ALLOWED_HOSTS
-        sync: false
-      - key: CSRF_TRUSTED_ORIGINS
-        sync: false
-      - key: DATABASE_URL
-        fromDatabase:
-          name: mds-postgres
-          property: connectionString
-
-databases:
-  - name: mds-postgres
-    plan: free
-    databaseName: mds_restaurant
-    user: mds_admin
