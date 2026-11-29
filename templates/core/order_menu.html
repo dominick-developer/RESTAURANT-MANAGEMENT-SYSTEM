@@ -13,6 +13,8 @@
         .food-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
         .food-img { transition: transform 0.6s ease; }
         .food-card:hover .food-img { transform: scale(1.08); }
+        /* Kuficha elements kwa ajili ya filter */
+        .hidden-item { display: none !important; }
     </style>
 </head>
 <body class="pb-24">
@@ -30,34 +32,64 @@
         </div>
     </header>
 
+    <!-- SEHEMU YA UTAFUTAJI NA VICHUJIO (SEARCH & FILTERS) -->
+    <div class="bg-white border-b border-gray-200 sticky top-[73px] z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <!-- Search Bar -->
+            <div class="relative mb-3">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" id="searchInput" onkeyup="filterMenu()" class="w-full pl-10 pr-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-orange-500" placeholder="Tafuta chakula unachokitaka (mfano: Ugali, Chips)...">
+            </div>
+            
+            <!-- Category Filters -->
+            <div class="flex overflow-x-auto gap-2 pb-1 scrollbar-hide">
+                <button onclick="setCategory('all', this)" class="category-btn bg-orange-500 text-white px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap shadow-sm">Zote</button>
+                {% for category in categories %}
+                    <button onclick="setCategory('{{ category.name_en|slugify }}', this)" class="category-btn bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap hover:bg-gray-200 transition">{{ category.name_en }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
     <!-- Orodha ya Chakula -->
-    <main class="max-w-6xl mx-auto px-4 mt-8">
+    <main class="max-w-6xl mx-auto px-4 mt-6">
+        <div id="noResults" class="hidden text-center py-10 text-gray-500">
+            <p class="text-6xl mb-2">🔍</p>
+            <p class="text-xl font-bold">Hakuna chakula kilichopatikana</p>
+        </div>
+
         {% for category in categories %}
-        <div class="mb-12">
-            <h2 class="text-3xl font-extrabold text-gray-800 mb-6 border-b-4 border-blue-600 inline-block pb-1">{{ category.name_en }}</h2>
+        <div class="menu-category-section mb-12" data-category="{{ category.name_en|slugify }}">
+            <h2 class="text-3xl font-extrabold text-gray-800 mb-6 border-b-4 border-orange-500 inline-block pb-1">{{ category.name_en }}</h2>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {% for item in category.items.all %}
                     {% if item.active and item.availability == 'AVAILABLE' %}
                     
                     <!-- KADI KUBWA -->
-                    <div class="food-card bg-white rounded-2xl overflow-hidden shadow-md flex flex-col relative group">
+                    <div class="food-card menu-item bg-white rounded-2xl overflow-hidden shadow-md flex flex-col relative group" 
+                         data-name="{{ item.name_en|lower }}" 
+                         data-desc="{{ item.description_en|lower }}"
+                         data-category="{{ category.name_en|slugify }}">
                         
                         <!-- Banner ya Picha -->
                         <div class="relative w-full h-56 overflow-hidden bg-gray-200">
                             {% if item.image %}
                                 <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="food-img w-full h-full object-cover">
                             {% else %}
-                                <div class="w-full h-full flex items-center justify-center text-6xl bg-yellow-50">🍲</div>
+                                <!-- PICHA HALISI FALLBACK KAMA DATABASE HAINA PICHA -->
+                                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" alt="{{ item.name_en }}" class="food-img w-full h-full object-cover">
                             {% endif %}
                             
-                            <!-- BEI IMEWEKWA WAZI HAPA -->
+                            <!-- BEI -->
                             <div class="absolute top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-full shadow-lg font-extrabold text-lg border-2 border-white">
                                 TZS {{ item.price }}
                             </div>
                         </div>
                         
-                        <!-- Maelezo ya Chakula -->
+                        <!-- Maelezo -->
                         <div class="p-5 flex flex-col flex-grow">
                             <h3 class="font-extrabold text-2xl text-gray-800 mb-2">{{ item.name_en }}</h3>
                             <p class="text-gray-500 text-sm mb-4 line-clamp-2 flex-grow">
@@ -80,7 +112,7 @@
                         </div>
                     </div>
 
-                    <!-- MODAL (Dirisha la Maelezo, Viungo na Virutubisho) -->
+                    <!-- MODAL (Maelezo, Viungo na Virutubisho) -->
                     <div id="modal-{{ item.id }}" class="hidden fixed inset-0 z-50 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center p-4">
                         <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-fade-in max-h-[90vh] flex flex-col">
                             
@@ -91,11 +123,10 @@
                                 {% if item.image %}
                                     <img src="{{ item.image.url }}" class="w-full h-full object-cover">
                                 {% else %}
-                                    <div class="w-full h-full flex items-center justify-center text-7xl bg-yellow-50">🍲</div>
+                                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" class="w-full h-full object-cover">
                                 {% endif %}
                             </div>
 
-                            <!-- Maelezo kwenye Modal -->
                             <div class="p-6 overflow-y-auto">
                                 <div class="flex justify-between items-start mb-2">
                                     <h3 class="text-2xl font-extrabold text-gray-800">{{ item.name_en }}</h3>
@@ -104,23 +135,20 @@
                                 
                                 <p class="text-gray-600 text-sm mb-4">{{ item.description_en|default:"Chakula hiki kimepikwa kwa viungo safi na vya asili." }}</p>
 
-                                <!-- VIUNGO KUTOKA DATABASE -->
                                 <div class="mb-4 bg-orange-50 p-4 rounded-xl border border-orange-100">
                                     <h4 class="font-bold text-orange-800 mb-1 text-sm flex items-center gap-1">🥘 Viungo (Ingredients)</h4>
                                     <p class="text-gray-700 text-xs">{{ item.ingredients|default:"Viungo havijatajwa." }}</p>
                                 </div>
 
-                                <!-- VIRUTUBISHO KUTOKA DATABASE -->
                                 <div class="mb-6 bg-blue-50 p-4 rounded-xl border border-blue-100">
                                     <h4 class="font-bold text-blue-800 mb-1 text-sm flex items-center gap-1">💪 Virutubisho (Nutrition)</h4>
                                     <p class="text-gray-700 text-xs">{{ item.nutrition_info|default:"Taarifa za virutubisho hazijatajwa." }}</p>
                                 </div>
 
-                                <!-- Fomu ya Kuagiza ndani ya Modal -->
                                 <form method="POST" action="{% url 'order_add' token=table.qr_token.token item_id=item.id %}" class="flex gap-3 mt-auto">
                                     {% csrf_token %}
                                     <div class="w-1/3">
-                                        <input type="number" name="quantity" value="1" min="1" class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 text-center font-bold text-lg focus:outline-none focus:border-blue-500">
+                                        <input type="number" name="quantity" value="1" min="1" class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 text-center font-bold text-lg focus:outline-none focus:border-orange-500">
                                     </div>
                                     <button type="submit" class="w-2/3 bg-orange-500 text-white font-extrabold px-4 py-3 rounded-lg hover:bg-orange-600 transition shadow-lg text-lg">
                                         AGIZA SASA
@@ -146,14 +174,75 @@
     </div>
     {% endif %}
 
+    <!-- JavaScript kwa ajili ya Search, Filter na Modal -->
     <script>
+        let activeCategory = 'all';
+
         function openModal(id) {
             document.getElementById('modal-' + id).classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
+
         function closeModal(id) {
             document.getElementById('modal-' + id).classList.add('hidden');
             document.body.style.overflow = 'auto';
+        }
+
+        // Filter by Category
+        function setCategory(category, btn) {
+            activeCategory = category;
+            
+            // Badilisha rangi ya vitufe
+            document.querySelectorAll('.category-btn').forEach(b => {
+                b.classList.remove('bg-orange-500', 'text-white', 'shadow-sm');
+                b.classList.add('bg-gray-100', 'text-gray-700');
+            });
+            btn.classList.remove('bg-gray-100', 'text-gray-700');
+            btn.classList.add('bg-orange-500', 'text-white', 'shadow-sm');
+
+            filterMenu();
+        }
+
+        // Search na Filter kwa pamoja
+        function filterMenu() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.menu-item');
+            const sections = document.querySelectorAll('.menu-category-section');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const name = item.getAttribute('data-name');
+                const desc = item.getAttribute('data-desc');
+                const itemCategory = item.getAttribute('data-category');
+                
+                const matchesSearch = name.includes(searchQuery) || desc.includes(searchQuery);
+                const matchesCategory = (activeCategory === 'all' || itemCategory === activeCategory);
+
+                if (matchesSearch && matchesCategory) {
+                    item.classList.remove('hidden-item');
+                    visibleCount++;
+                } else {
+                    item.classList.add('hidden-item');
+                }
+            });
+
+            // Ficha sections zisizo na vyakula
+            sections.forEach(section => {
+                const hasVisibleItems = section.querySelectorAll('.menu-item:not(.hidden-item)').length > 0;
+                if (hasVisibleItems) {
+                    section.classList.remove('hidden-item');
+                } else {
+                    section.classList.add('hidden-item');
+                }
+            });
+
+            // Onyesha "Hakuna Matokeo" kama hakuna kilichopatikana
+            const noResults = document.getElementById('noResults');
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
         }
     </script>
 </body>
