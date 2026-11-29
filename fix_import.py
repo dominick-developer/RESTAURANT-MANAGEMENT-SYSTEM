@@ -1,29 +1,31 @@
-import re
+﻿"""Ongeza from django_ratelimit.decorators import ratelimit."""
+from pathlib import Path
 
-path = "core/views.py"
-content = open(path, encoding="utf-8").read()
+p = Path("core/views.py")
+c = p.read_text(encoding="utf-8")
 
-# Check kama tayari ipo
-if "from .audit import log_action" in content.split("\n\n")[0] if "\n\n" in content else "":
-    print("SKIP: import tayari ipo juu ya views.py")
+if "from django_ratelimit.decorators import ratelimit" in c:
+    print("[SKIP] ratelimit import already present")
 else:
-    # Tafuta mstari wa "from .models import (" (block ya import ya models)
-    # na uongeze import ya log_action mara moja juu yake
-    
-    # Strategy: tafuta line ya kwanza "from .models import" na uweke kabla yake
-    lines = content.split("\n")
-    insert_index = None
-    
-    for i, line in enumerate(lines[:60]):  # Angalia first 60 lines tu
-        if line.strip().startswith("from .models import"):
-            insert_index = i
-            break
-    
-    if insert_index is not None:
-        lines.insert(insert_index, "from .audit import log_action  # Global import kwa views zote")
-        content = "\n".join(lines)
-        open(path, "w", encoding="utf-8").write(content)
-        print(f"OK: import ya log_action imeongezwa kwenye line {insert_index + 1}")
+    anchor = "from django.utils.decorators import method_decorator"
+    if anchor in c:
+        c = c.replace(
+            anchor,
+            anchor + "\nfrom django_ratelimit.decorators import ratelimit",
+            1,
+        )
+        p.write_text(c, encoding="utf-8")
+        print("[OK] ratelimit import added after method_decorator import")
     else:
-        print("WARN: Sikupata 'from .models import' – angalia views.py manually")
-        print("     Itabidi uongeze 'from .audit import log_action' mwenyewe juu ya faili")
+        # fallback: ongeza juu ya file baada ya imports za django
+        anchor2 = "from django.http import HttpResponseForbidden"
+        if anchor2 in c:
+            c = c.replace(
+                anchor2,
+                anchor2 + "\nfrom django_ratelimit.decorators import ratelimit",
+                1,
+            )
+            p.write_text(c, encoding="utf-8")
+            print("[OK] ratelimit import added after HttpResponseForbidden")
+        else:
+            print("[WARN] Hakuna anchor — ongeza mwenyewe kwenye imports za juu")

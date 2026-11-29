@@ -1,4 +1,4 @@
-﻿"""Seed demo data for demonstration. Idempotent (get_or_create)."""
+"""Seed demo data for demonstration. Idempotent (get_or_create)."""
 from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.db import transaction

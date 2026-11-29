@@ -52,7 +52,7 @@ TEMPLATES = [{
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# â”€â”€ SQLite kwa maendeleo (Postgres baadaye kwa production) â”€â”€
+# ── SQLite kwa maendeleo (Postgres baadaye kwa production) ──
 # Database: Tumia DATABASE_URL kama ipo (production), la sivyo SQLite (local)
 DATABASE_URL = os.getenv("DATABASE_URL")
 
