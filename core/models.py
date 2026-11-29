@@ -315,6 +315,7 @@ class Payment(models.Model):
 # ═══════════════════════════════════════════════════
 # CUSTOMER, NOTIFICATION, AUDIT (Phase B)
 # ═══════════════════════════════════════════════════
+    azampay_external_id = models.CharField(max_length=64, blank=True, null=True, db_index=True)
 
 class Customer(models.Model):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name="customers")

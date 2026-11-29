@@ -33,6 +33,8 @@ urlpatterns = [
     path("order/<uuid:token>/cart/", views_customer.order_cart, name="order_cart"),
     path("order/<uuid:token>/checkout/", views_customer.order_checkout, name="order_checkout"),
     path("order/confirmation/<uuid:order_id>/", views_customer.order_confirmation, name="order_confirmation"),
+    path("order/<uuid:order_id>/pay-now/", views_customer.pay_now, name="pay_now"),
+    path("azampay/callback/", views_customer.azampay_callback, name="azampay_callback"),
     path("order/track/<uuid:session_token>/", views_customer.order_track, name="order_track"),
     path("order/receipt/<uuid:order_id>/", views.order_receipt, name="order_receipt"),
 
