@@ -342,13 +342,16 @@ def order_confirmation(request, order_id):
 
 
 def _get_loyalty(customer_session):
-    from .models import LoyaltyAccount
-    for o in customer_session.orders.all():
-        if o.customer_phone:
-            return LoyaltyAccount.objects.filter(
-                restaurant=customer_session.table.restaurant,
-                phone_number=o.customer_phone,
-            ).first()
+    try:
+        from .models import LoyaltyAccount
+        for o in customer_session.orders.all():
+            if o.customer_phone:
+                return LoyaltyAccount.objects.filter(
+                    restaurant=customer_session.table.restaurant,
+                    phone_number=o.customer_phone,
+                ).first()
+    except Exception:
+        pass
     return None
 
 def order_track(request, session_token):
