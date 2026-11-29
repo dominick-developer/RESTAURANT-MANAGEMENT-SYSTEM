@@ -1,6 +1,6 @@
 """Seed demo data for demonstration. Idempotent (get_or_create)."""
 from decimal import Decimal
-import urllib.request
+import requests
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -12,10 +12,10 @@ from core.models import (
 
 
 IMAGE_URLS = {
-    "Ugali Maharage": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800",
+    "Ugali Maharage": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
     "Ugali Nyama": "https://images.unsplash.com/photo-1544025162-811114215b2e?w=800",
     "Ugali Samaki": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800",
-    "Wali Maharage": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800",
+    "Wali Maharage": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
     "Wali Nyama": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
     "Pilau ya Kuku": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800",
     "Biryani ya Nyama": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800",
