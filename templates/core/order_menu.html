@@ -1,222 +1,92 @@
-{% extends "base.html" %}
-{% block title %}{{ restaurant.name }} – {% if lang == "sw" %}Menyu{% else %}Menu{% endif %}{% endblock %}
-{% block body %}
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - {{ restaurant.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f9fafb; }
+        .cart-float { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
+    </style>
+</head>
+<body class="pb-24">
 
-<!-- &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;
-     HEADER
-     &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144; -->
-<div class="brand-navy text-white sticky top-0 z-20 shadow-lg">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-        <div class="flex items-center gap-3">
-            {% if restaurant.logo %}
-            <img src="{{ restaurant.logo.url }}" class="w-12 h-12 rounded-xl object-cover">
-            {% else %}
-            <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl">&#240;&#376;&#141;&#189;&#239;&#184;&#143;</div>
-            {% endif %}
+    <!-- Kichwa cha Habari -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
             <div>
-                <p class="font-extrabold text-lg leading-tight">{{ restaurant.name }}</p>
-                <p class="text-sm text-white/80">{{ table.label }} &#194;&#183; {{ table.area.name|default:"Main Dining" }}</p>
+                <h1 class="text-xl font-bold text-gray-800">{{ restaurant.name }}</h1>
+                <p class="text-sm text-gray-500">Meza: {{ table.label }}</p>
             </div>
-        </div>
-        <div class="flex gap-2">
-            <a href="?lang={% if lang == 'sw' %}en{% else %}sw{% endif %}"
-               class="px-3 py-2 bg-white/20 rounded-lg text-sm font-bold hover:bg-white/30 transition">
-                {% if lang == "sw" %}&#240;&#376;&#8225;&#172;&#240;&#376;&#8225;&#167; EN{% else %}&#240;&#376;&#8225;&#185;&#240;&#376;&#8225;&#191; SW{% endif %}
-            </a>
-            <a href="{% url 'order_cart' token=table.qr_token.token %}"
-               class="relative brand-orange px-5 py-2 rounded-lg text-sm font-bold hover:opacity-90 transition">
-                &#240;&#376;&#8250;&#8217; {% if cart_count %}{{ cart_count }}{% endif %}
+            <a href="{% url 'order_cart' token=table.qr_token.token %}" class="text-blue-600 font-semibold hover:underline">
+                Cart ({{ cart|length }})
             </a>
         </div>
-    </div>
-</div>
+    </header>
 
-<!-- &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;
-     SEARCH + CATEGORY FILTER
-     &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144; -->
-<div class="max-w-6xl mx-auto px-4 pt-5">
-    <form method="get" class="relative mb-4">
-        <input type="hidden" name="lang" value="{{ lang }}">
-        <input type="search" name="q" value="{{ search }}"
-               placeholder="{% if lang == 'sw' %}Tafuta chakula&#226;&#8364;&#166; (mfano: kuku, pizza, juice){% else %}Search food&#226;&#8364;&#166; (e.g. chicken, pizza, juice){% endif %}"
-               class="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-gray-200 text-lg focus:border-orange-400 focus:ring-4 focus:ring-orange-100 outline-none transition">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl">&#240;&#376;&#8221;&#141;</span>
-    </form>
-
-    <!-- Messages -->
-    {% if messages %}
-    {% for m in messages %}
-    <div class="mb-3 p-3 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm font-medium">
-        &#226;&#339;&#8220; {{ m }}
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    <!-- My Orders Shortcut -->
-    {% if my_orders %}
-    <a href="{% url 'order_track' session_token=customer_session.token %}"
-       class="flex justify-between items-center bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 mb-4 hover:bg-orange-100 transition">
-        <span class="font-bold text-orange-800 text-base">&#240;&#376;&#8220;&#8249; {% if lang == "sw" %}Oda zangu ({{ my_orders|length }}){% else %}My orders ({{ my_orders|length }}){% endif %}</span>
-        <span class="text-orange-600 font-bold text-xl">&#226;&#8224;&#8217;</span>
-    </a>
-    {% endif %}
-</div>
-
-<!-- &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;
-     MENU GRID &#226;&#8364;&#8220; 2 cards per row on md+
-     &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144; -->
-<div class="max-w-6xl mx-auto px-4 pb-32">
-
-    {% for cat in categories %}
-    <div class="mb-10">
-        <!-- Category Header -->
-        <div class="flex items-center gap-3 mb-4 border-b-2 border-orange-200 pb-3">
-            <span class="text-2xl">
-                {% if "Breakfast" in cat.name_en %}&#240;&#376;&#141;&#179;
-                {% elif "Main" in cat.name_en %}&#240;&#376;&#141;&#8250;
-                {% elif "Fast" in cat.name_en %}&#240;&#376;&#141;&#8221;
-                {% elif "Bever" in cat.name_en %}&#240;&#376;&#165;&#164;
-                {% elif "Dessert" in cat.name_en %}&#240;&#376;&#141;&#176;
-                {% elif "Snack" in cat.name_en %}&#240;&#376;&#141;&#376;
-                {% else %}&#240;&#376;&#141;&#189;&#239;&#184;&#143;{% endif %}
-            </span>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-navy">
-                {{ cat.name_en }}{% if lang == "sw" and cat.name_sw %} <span class="text-gray-400 text-lg font-normal">/ {{ cat.name_sw }}</span>{% endif %}
-            </h2>
-            <span class="ml-auto text-sm text-gray-500 font-medium bg-gray-100 px-3 py-1 rounded-full">
-                {{ cat.items.all|length }} {% if lang == "sw" %}bidhaa{% else %}items{% endif %}
-            </span>
-        </div>
-
-        <!-- Cards Grid: 1 col mobile, 2 cols desktop -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-            {% for item in cat.items.all %}
-            {% if item.active and item.availability == "AVAILABLE" %}
-
-            <!-- CARD -->
-            <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 overflow-hidden transition-all">
-
-                <!-- Top: Image + Info -->
-                <div class="flex gap-4 p-4">
-                    {% if item.image %}
-    {% if item.image %}<img src="{{ item.image.url }}" class="w-full h-full object-cover">{% else %}<div class="w-full h-full flex items-center justify-center bg-yellow-50 text-4xl">🍽️</div>{% endif %}
-{% else %}
-    <div class="menu-img-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:#fef3c7;">🍽️</div>
-{% endif %}
-{% else %}
-    <div class="menu-img-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:8px;">🍽️</div>
-{% endif %}
-                    {% else %}
-                    <div class="w-32 h-32 rounded-xl bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-5xl flex-shrink-0">
-                        &#240;&#376;&#141;&#189;&#239;&#184;&#143;
-                    </div>
-                    {% endif %}
-
-                    <div class="flex-1 min-w-0">
-                        <h3 class="font-extrabold text-lg md:text-xl leading-tight text-navy">
-                            {% if lang == "sw" and item.name_sw %}{{ item.name_sw }}{% else %}{{ item.name_en }}{% endif %}
-                        </h3>
-                        {% if lang == "sw" and item.description_sw %}
-                        <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ item.description_sw }}</p>
-                        {% elif item.description_en %}
-                        <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ item.description_en }}</p>
-                        {% endif %}
-                        <p class="text-orange font-extrabold text-2xl mt-2">
-                            TZS {{ item.price|floatformat:0 }}
-                        </p>
-                        {% if item.prep_minutes %}
-                        <p class="text-xs text-gray-400 mt-1">&#226;&#143;&#177;&#239;&#184;&#143; {{ item.prep_minutes }} min</p>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Middle: Notes/Instructions (always visible) -->
-                <form method="post"
-                      action="{% url 'order_add' token=table.qr_token.token item_id=item.id %}"
-                      class="px-4 pb-4 space-y-3">
-
-                    {% csrf_token %}
-
-                    <!-- Variants (kama zipo) -->
-                    {% with variants=item.variants.all %}
-                    {% if variants %}
-                    <div>
-                        <label class="text-sm font-bold text-gray-700 block mb-1.5">
-                            {% if lang == "sw" %}Chagua Ukubwa{% else %}Choose Size{% endif %}
-                        </label>
-                        <select name="variant_id"
-                                class="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-base font-medium focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none">
-                            {% for v in variants %}
-                            {% if v.active %}
-                            <option value="{{ v.id }}">
-                                {{ v.name }}{% if v.price_delta > 0 %} (+TZS {{ v.price_delta|floatformat:0 }}){% endif %}
-                            </option>
-                            {% endif %}
-                            {% endfor %}
-                        </select>
-                    </div>
-                    {% endif %}
-                    {% endwith %}
-
-                    <!-- Notes / Maelezo ya Ziada -->
-                    <div>
-                        <label class="text-sm font-bold text-gray-700 block mb-1.5">
-                            &#240;&#376;&#8220;&#157; {% if lang == "sw" %}Maelezo ya Ziada{% else %}Special Instructions{% endif %}
-                        </label>
-                        <textarea name="notes" rows="2"
-                                  placeholder="{% if lang == 'sw' %}Mf: hakuna kitunguu, ongeza pilipili, chakula cha moto&#226;&#8364;&#166;{% else %}E.g. no onions, extra pepper, extra hot&#226;&#8364;&#166;{% endif %}"
-                                  class="w-full border-2 border-gray-200 rounded-xl px-3 py-2 text-sm resize-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none"></textarea>
-                    </div>
-
-                    <!-- Quantity + Add Button -->
-                    <div class="flex gap-2">
-                        <div class="flex items-center border-2 border-gray-200 rounded-xl overflow-hidden">
-                            <button type="button"
-                                    onclick="let q=this.nextElementSibling; q.value=Math.max(1,parseInt(q.value)-1);"
-                                    class="px-3 py-2.5 text-gray-600 hover:bg-gray-100 font-bold text-lg">&#226;&#710;&#8217;</button>
-                            <input type="number" name="quantity" value="1" min="1" max="20"
-                                   class="w-14 text-center border-0 focus:outline-none font-bold text-lg">
-                            <button type="button"
-                                    onclick="let q=this.previousElementSibling; q.value=Math.min(20,parseInt(q.value)+1);"
-                                    class="px-3 py-2.5 text-gray-600 hover:bg-gray-100 font-bold text-lg">+</button>
-                        </div>
-                        <button type="submit"
-                                class="flex-1 brand-orange text-white py-2.5 rounded-xl font-extrabold text-base hover:opacity-90 transition shadow-sm">
-                            + {% if lang == "sw" %}Ongeza kwenye Cart{% else %}Add to Cart{% endif %}
-                        </button>
-                    </div>
-                </form>
-
+    <!-- Orodha ya Chakula -->
+    <main class="max-w-4xl mx-auto px-4 mt-6">
+        {% if not categories %}
+            <div class="text-center py-10 text-gray-500">
+                <p class="text-4xl mb-2">🍽️</p>
+                <p>Hakuna vyakula kwa sasa. Tafadhali subiri.</p>
             </div>
-            {% endif %}
-            {% endfor %}
-
-        </div>
-    </div>
-    {% empty %}
-    <div class="text-center text-gray-400 py-20">
-        <p class="text-6xl mb-4">&#240;&#376;&#8221;&#141;</p>
-        <p class="text-lg">{% if lang == "sw" %}Hakuna bidhaa zilizopatikana.{% else %}No items found.{% endif %}</p>
-        {% if search %}
-        <a href="?" class="text-orange underline mt-3 inline-block font-semibold">
-            {% if lang == "sw" %}Ondoa utafutaji{% else %}Clear search{% endif %}
-        </a>
         {% endif %}
+
+        {% for category in categories %}
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">{{ category.name_en }}</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for item in category.items.all %}
+                    {% if item.active and item.availability == 'AVAILABLE' %}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+                        
+                        <!-- Sehemu ya Picha -->
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="w-full h-40 object-cover">
+                        {% else %}
+                            <div class="w-full h-40 bg-yellow-50 flex items-center justify-center text-5xl">
+                                🍲
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Maelezo ya Chakula -->
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="font-bold text-lg text-gray-800">{{ item.name_en }}</h3>
+                            <p class="text-gray-500 text-sm mb-4 line-clamp-2">{{ item.description_en|default:"Chakula kitamu" }}</p>
+                            
+                            <div class="mt-auto flex justify-between items-center">
+                                <span class="font-bold text-green-600 text-lg">TZS {{ item.price }}</span>
+                                
+                                <form method="POST" action="{% url 'order_add' token=table.qr_token.token item_id=item.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                                        + Ongeza
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </main>
+
+    <!-- Kitufe cha Cart Kinachoelea -->
+    {% if cart %}
+    <div class="cart-float">
+        <a href="{% url 'order_cart' token=table.qr_token.token %}" class="bg-green-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 hover:bg-green-700 transition font-bold">
+            🛒 Angalia Oda ({{ cart|length }})
+        </a>
     </div>
-    {% endfor %}
+    {% endif %}
 
-</div>
-
-<!-- &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;
-     FLOATING CART BAR
-     &#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144;&#226;&#8226;&#144; -->
-{% if cart_count %}
-<a href="{% url 'order_cart' token=table.qr_token.token %}"
-   class="fixed bottom-4 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:max-w-md md:w-full brand-orange text-white rounded-2xl shadow-2xl px-6 py-4 flex justify-between items-center font-extrabold text-lg z-30 hover:opacity-95 transition">
-    <span>&#240;&#376;&#8250;&#8217; {{ cart_count }} {% if lang == "sw" %}bidhaa{% else %}items{% endif %}</span>
-    <span>TZS {{ cart_total|floatformat:0 }} &#226;&#8224;&#8217;</span>
-</a>
-{% endif %}
-
-{% endblock %}
+</body>
+</html>
