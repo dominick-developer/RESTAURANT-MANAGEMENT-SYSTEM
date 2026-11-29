@@ -113,10 +113,19 @@
             </div>
         </div>
 
-        <button type="submit"
-                class="w-full brand-orange text-white py-4 rounded-2xl font-extrabold text-xl shadow-lg hover:opacity-95 transition">
-            &#10003; {% if lang == "sw" %}Tuma Oda{% else %}Place Order{% endif %} &#8212; TZS {{ total|floatformat:0 }}
-        </button>
+        
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+    <!-- Pay Now Button -->
+    <button type="submit" name="payment_option" value="PAY_NOW" class="w-full bg-orange-500 text-white font-extrabold px-6 py-4 rounded-xl hover:bg-orange-600 transition shadow-lg text-lg flex justify-center items-center gap-2">
+        💳 LIPA SASA (Pay Now)
+    </button>
+    
+    <!-- Pay Later Button -->
+    <button type="submit" name="payment_option" value="PAY_LATER" class="w-full bg-gray-800 text-white font-extrabold px-6 py-4 rounded-xl hover:bg-gray-900 transition shadow-lg text-lg flex justify-center items-center gap-2">
+        🕒 LIPA BAADAYE (Pay Later)
+    </button>
+</div>
+
     </form>
 
     {% else %}

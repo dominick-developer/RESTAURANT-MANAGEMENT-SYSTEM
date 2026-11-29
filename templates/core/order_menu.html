@@ -65,14 +65,14 @@
                             </p>
                             
                             <div class="mt-auto flex justify-between items-center border-t pt-4">
-                                <button onclick="openModal('{{ item.id }}')" class="text-blue-600 font-bold text-sm hover:text-blue-800 flex items-center gap-1 transition">
+                                <button onclick="openModal('{{ item.id }}')" class="text-orange-600 font-bold text-sm hover:text-orange-800 flex items-center gap-1 transition">
                                     🔍 Angalia Zaidi
                                 </button>
 
                                 <form method="POST" action="{% url 'order_add' token=table.qr_token.token item_id=item.id %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-md">
+                                    <button type="submit" class="bg-orange-500 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-orange-600 transition shadow-md">
                                         + Ongeza
                                     </button>
                                 </form>
@@ -122,7 +122,7 @@
                                     <div class="w-1/3">
                                         <input type="number" name="quantity" value="1" min="1" class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 text-center font-bold text-lg focus:outline-none focus:border-blue-500">
                                     </div>
-                                    <button type="submit" class="w-2/3 bg-green-600 text-white font-extrabold px-4 py-3 rounded-lg hover:bg-green-700 transition shadow-lg text-lg">
+                                    <button type="submit" class="w-2/3 bg-orange-500 text-white font-extrabold px-4 py-3 rounded-lg hover:bg-orange-600 transition shadow-lg text-lg">
                                         AGIZA SASA
                                     </button>
                                 </form>
