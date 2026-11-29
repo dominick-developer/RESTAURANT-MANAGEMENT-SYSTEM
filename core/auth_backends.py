@@ -4,13 +4,9 @@ from .models import CustomerAccount
 
 
 class MultiModelBackend(ModelBackend):
-    """Backend inayoruhusu User (staff) na CustomerAccount (mteja) ku-login kwa pamoja."""
-
     def authenticate(self, request, username=None, password=None, **kwargs):
         if username is None or password is None:
             return None
-
-        # Jaribu staff User kwanza
         User = get_user_model()
         try:
             user = User.objects.get(email=username)
@@ -18,15 +14,12 @@ class MultiModelBackend(ModelBackend):
                 return user
         except User.DoesNotExist:
             pass
-
-        # Jaribu CustomerAccount
         try:
             acc = CustomerAccount.objects.get(phone=username)
             if acc.check_password(password) and acc.is_active:
                 return acc
         except CustomerAccount.DoesNotExist:
             pass
-
         return None
 
     def get_user(self, user_id):
