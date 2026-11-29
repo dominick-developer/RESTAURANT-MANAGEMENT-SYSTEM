@@ -166,6 +166,8 @@ class MenuItem(models.Model):
     name_sw = models.CharField(max_length=150, blank=True)
     description_en = models.TextField(blank=True)
     description_sw = models.TextField(blank=True)
+    ingredients = models.TextField(blank=True, help_text="Viungo vya chakula hiki")
+    nutrition_info = models.TextField(blank=True, help_text="Taarifa za virutubisho (mfano: Protini, Wanga)")
     image = models.ImageField(upload_to="menu/", blank=True, null=True)
     price = models.DecimalField(max_digits=12, decimal_places=2)
     prep_minutes = models.PositiveIntegerField(default=10)

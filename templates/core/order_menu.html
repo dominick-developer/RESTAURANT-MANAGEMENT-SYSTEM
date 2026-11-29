@@ -7,71 +7,129 @@
     <title>Menu - {{ restaurant.name }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { background-color: #f9fafb; }
-        .cart-float { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
+        body { background-color: #f3f4f6; }
+        .cart-float { position: fixed; bottom: 24px; right: 24px; z-index: 50; }
+        .food-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .food-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .food-img { transition: transform 0.6s ease; }
+        .food-card:hover .food-img { transform: scale(1.08); }
     </style>
 </head>
 <body class="pb-24">
 
     <!-- Kichwa cha Habari -->
     <header class="bg-white shadow-sm sticky top-0 z-40">
-        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
             <div>
-                <h1 class="text-xl font-bold text-gray-800">{{ restaurant.name }}</h1>
-                <p class="text-sm text-gray-500">Meza: {{ table.label }}</p>
+                <h1 class="text-2xl font-extrabold text-gray-800">{{ restaurant.name }}</h1>
+                <p class="text-sm font-medium text-gray-500">Meza: <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded">{{ table.label }}</span></p>
             </div>
-            <a href="{% url 'order_cart' token=table.qr_token.token %}" class="text-blue-600 font-semibold hover:underline">
-                Cart ({{ cart|length }})
+            <a href="{% url 'order_cart' token=table.qr_token.token %}" class="bg-gray-100 text-gray-800 px-4 py-2 rounded-lg font-bold hover:bg-gray-200 transition">
+                🛒 Cart ({{ cart|length }})
             </a>
         </div>
     </header>
 
     <!-- Orodha ya Chakula -->
-    <main class="max-w-4xl mx-auto px-4 mt-6">
-        {% if not categories %}
-            <div class="text-center py-10 text-gray-500">
-                <p class="text-4xl mb-2">🍽️</p>
-                <p>Hakuna vyakula kwa sasa. Tafadhali subiri.</p>
-            </div>
-        {% endif %}
-
+    <main class="max-w-6xl mx-auto px-4 mt-8">
         {% for category in categories %}
-        <div class="mb-8">
-            <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">{{ category.name_en }}</h2>
+        <div class="mb-12">
+            <h2 class="text-3xl font-extrabold text-gray-800 mb-6 border-b-4 border-blue-600 inline-block pb-1">{{ category.name_en }}</h2>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {% for item in category.items.all %}
                     {% if item.active and item.availability == 'AVAILABLE' %}
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+                    
+                    <!-- KADI KUBWA -->
+                    <div class="food-card bg-white rounded-2xl overflow-hidden shadow-md flex flex-col relative group">
                         
-                        <!-- Sehemu ya Picha -->
-                        {% if item.image %}
-                            <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="w-full h-40 object-cover">
-                        {% else %}
-                            <div class="w-full h-40 bg-yellow-50 flex items-center justify-center text-5xl">
-                                🍲
+                        <!-- Banner ya Picha -->
+                        <div class="relative w-full h-56 overflow-hidden bg-gray-200">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="food-img w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-6xl bg-yellow-50">🍲</div>
+                            {% endif %}
+                            
+                            <!-- BEI IMEWEKWA WAZI HAPA -->
+                            <div class="absolute top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-full shadow-lg font-extrabold text-lg border-2 border-white">
+                                TZS {{ item.price }}
                             </div>
-                        {% endif %}
+                        </div>
                         
                         <!-- Maelezo ya Chakula -->
-                        <div class="p-4 flex flex-col flex-grow">
-                            <h3 class="font-bold text-lg text-gray-800">{{ item.name_en }}</h3>
-                            <p class="text-gray-500 text-sm mb-4 line-clamp-2">{{ item.description_en|default:"Chakula kitamu" }}</p>
+                        <div class="p-5 flex flex-col flex-grow">
+                            <h3 class="font-extrabold text-2xl text-gray-800 mb-2">{{ item.name_en }}</h3>
+                            <p class="text-gray-500 text-sm mb-4 line-clamp-2 flex-grow">
+                                {{ item.description_en|default:"Chakula kitamu kilichopikwa kwa ustadi mkubwa." }}
+                            </p>
                             
-                            <div class="mt-auto flex justify-between items-center">
-                                <span class="font-bold text-green-600 text-lg">TZS {{ item.price }}</span>
-                                
+                            <div class="mt-auto flex justify-between items-center border-t pt-4">
+                                <button onclick="openModal('{{ item.id }}')" class="text-blue-600 font-bold text-sm hover:text-blue-800 flex items-center gap-1 transition">
+                                    🔍 Angalia Zaidi
+                                </button>
+
                                 <form method="POST" action="{% url 'order_add' token=table.qr_token.token item_id=item.id %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                                    <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-md">
                                         + Ongeza
                                     </button>
                                 </form>
                             </div>
                         </div>
-
                     </div>
+
+                    <!-- MODAL (Dirisha la Maelezo, Viungo na Virutubisho) -->
+                    <div id="modal-{{ item.id }}" class="hidden fixed inset-0 z-50 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center p-4">
+                        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-fade-in max-h-[90vh] flex flex-col">
+                            
+                            <button onclick="closeModal('{{ item.id }}')" class="absolute top-4 right-4 bg-white text-gray-800 rounded-full w-10 h-10 flex items-center justify-center font-bold shadow-lg z-10 hover:bg-gray-200">✕</button>
+                            
+                            <!-- Picha kwenye Modal -->
+                            <div class="w-full h-56 bg-gray-200 shrink-0">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-7xl bg-yellow-50">🍲</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Maelezo kwenye Modal -->
+                            <div class="p-6 overflow-y-auto">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-2xl font-extrabold text-gray-800">{{ item.name_en }}</h3>
+                                    <span class="bg-green-100 text-green-700 font-extrabold px-3 py-1 rounded-lg text-lg">TZS {{ item.price }}</span>
+                                </div>
+                                
+                                <p class="text-gray-600 text-sm mb-4">{{ item.description_en|default:"Chakula hiki kimepikwa kwa viungo safi na vya asili." }}</p>
+
+                                <!-- VIUNGO KUTOKA DATABASE -->
+                                <div class="mb-4 bg-orange-50 p-4 rounded-xl border border-orange-100">
+                                    <h4 class="font-bold text-orange-800 mb-1 text-sm flex items-center gap-1">🥘 Viungo (Ingredients)</h4>
+                                    <p class="text-gray-700 text-xs">{{ item.ingredients|default:"Viungo havijatajwa." }}</p>
+                                </div>
+
+                                <!-- VIRUTUBISHO KUTOKA DATABASE -->
+                                <div class="mb-6 bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                    <h4 class="font-bold text-blue-800 mb-1 text-sm flex items-center gap-1">💪 Virutubisho (Nutrition)</h4>
+                                    <p class="text-gray-700 text-xs">{{ item.nutrition_info|default:"Taarifa za virutubisho hazijatajwa." }}</p>
+                                </div>
+
+                                <!-- Fomu ya Kuagiza ndani ya Modal -->
+                                <form method="POST" action="{% url 'order_add' token=table.qr_token.token item_id=item.id %}" class="flex gap-3 mt-auto">
+                                    {% csrf_token %}
+                                    <div class="w-1/3">
+                                        <input type="number" name="quantity" value="1" min="1" class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 text-center font-bold text-lg focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <button type="submit" class="w-2/3 bg-green-600 text-white font-extrabold px-4 py-3 rounded-lg hover:bg-green-700 transition shadow-lg text-lg">
+                                        AGIZA SASA
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
                     {% endif %}
                 {% endfor %}
             </div>
@@ -82,11 +140,21 @@
     <!-- Kitufe cha Cart Kinachoelea -->
     {% if cart %}
     <div class="cart-float">
-        <a href="{% url 'order_cart' token=table.qr_token.token %}" class="bg-green-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 hover:bg-green-700 transition font-bold">
+        <a href="{% url 'order_cart' token=table.qr_token.token %}" class="bg-green-600 text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-2 hover:bg-green-700 transition font-extrabold text-lg border-4 border-white">
             🛒 Angalia Oda ({{ cart|length }})
         </a>
     </div>
     {% endif %}
 
+    <script>
+        function openModal(id) {
+            document.getElementById('modal-' + id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(id) {
+            document.getElementById('modal-' + id).classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
 </body>
 </html>

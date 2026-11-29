@@ -58,7 +58,7 @@ class MenuItemForm(forms.ModelForm):
             "image",
             "price", "prep_minutes", "station",
             "availability", "active",
-        ]
+        , 'ingredients', 'nutrition_info']
         widgets = {
             "description_en": forms.Textarea(attrs={"rows": 3, "placeholder": "Short description in English..."}),
             "description_sw": forms.Textarea(attrs={"rows": 3, "placeholder": "Maelezo mafupi kwa Kiswahili..."}),
