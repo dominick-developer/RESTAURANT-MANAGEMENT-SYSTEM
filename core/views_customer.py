@@ -339,6 +339,18 @@ def order_confirmation(request, order_id):
 # ═══════════════════════════════════════════════════
 # ORDER TRACKING (mteja anafuatilia oda zake zote)
 # ═══════════════════════════════════════════════════
+
+
+def _get_loyalty(customer_session):
+    from .models import LoyaltyAccount
+    for o in customer_session.orders.all():
+        if o.customer_phone:
+            return LoyaltyAccount.objects.filter(
+                restaurant=customer_session.table.restaurant,
+                phone_number=o.customer_phone,
+            ).first()
+    return None
+
 def order_track(request, session_token):
     customer_session = get_object_or_404(
         CustomerSession, token=session_token,
@@ -359,6 +371,7 @@ def order_track(request, session_token):
         "table": customer_session.table,
         "orders": orders,
         "total_spent": total_spent,
+        "loyalty": _get_loyalty(customer_session),
     })
 
 
