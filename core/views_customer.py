@@ -334,17 +334,19 @@ def order_confirmation(request, order_id):
         settings_obj = order.restaurant.settings
     except Exception:
         settings_obj = None
+
+    # Tafuta customer_session: kwanza kwenye order, kisha session
+    customer_session = getattr(order, "customer_session", None)
+    if not customer_session and order.session:
+        customer_session = order.session.customer_sessions.first()
+
     return render(request, "core/order_confirmation.html", {
         "order": order,
+        "customer_session": customer_session,
         "promo_enabled": True,
         "promo_heading": getattr(settings_obj, "promo_heading", None) or "MORE ORDERS. MORE REWARDS!",
         "promo_message": getattr(settings_obj, "promo_message", None) or "Install our app today and enjoy exclusive rewards every time you visit us.",
     })
-
-
-# ═══════════════════════════════════════════════════
-# ORDER TRACKING (mteja anafuatilia oda zake zote)
-# ═══════════════════════════════════════════════════
 
 
 def _get_loyalty(customer_session):
