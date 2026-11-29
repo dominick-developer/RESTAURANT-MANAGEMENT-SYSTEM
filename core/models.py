@@ -806,3 +806,39 @@ class PWASubscription(models.Model):
 
     class Meta:
         unique_together = [("restaurant", "endpoint")]
+
+# ═══════════════════════════════════════════════════════════════
+# CUSTOMER ACCOUNT (Mteja — global across restaurants)
+# ═══════════════════════════════════════════════════════════════
+
+class CustomerAccountManager(BaseUserManager):
+    def create_customer(self, phone, password, full_name, **extra):
+        if not phone:
+            raise ValueError("Phone required")
+        acc = self.model(phone=phone, full_name=full_name, **extra)
+        acc.set_password(password)
+        acc.save(using=self._db)
+        return acc
+
+
+class CustomerAccount(AbstractBaseUser):
+    """Global customer account (across all restaurants)."""
+    phone = models.CharField(max_length=20, unique=True)
+    email = models.EmailField(blank=True)
+    full_name = models.CharField(max_length=150)
+    is_active = models.BooleanField(default=True)
+    is_verified = models.BooleanField(default=False)
+    birthday = models.DateField(null=True, blank=True)
+    profile_image = models.ImageField(upload_to="customers/", blank=True, null=True)
+    language = models.CharField(max_length=5, default="sw", choices=[("sw","Kiswahili"),("en","English")])
+    notif_transactional = models.BooleanField(default=True)
+    notif_marketing = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = CustomerAccountManager()
+
+    USERNAME_FIELD = "phone"
+    REQUIRED_FIELDS = ["full_name"]
+
+    def __str__(self):
+        return f"{self.full_name} <{self.phone}>"
