@@ -6,5 +6,6 @@ from django.conf.urls.static import static
 urlpatterns = [
     path(settings.ADMIN_PATH, admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("customer/", include("core.customer_urls")),
     path("", include("core.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

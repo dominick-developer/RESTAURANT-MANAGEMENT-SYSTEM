@@ -197,3 +197,27 @@ LOGGING = {
 AUTHENTICATION_BACKENDS = [
     "core.auth_backends.MultiModelBackend",
 ]
+
+# ═══════════════════════════════════════════════════
+# SHIM: django-ratelimit v4+ module name compatibility
+# ═══════════════════════════════════════════════════
+# django-ratelimit v4.0+ ilibadilisha module name kutoka
+# 'ratelimit' kwenda 'django_ratelimit'. Shim hii inaruhusu
+# code ya zamani (from ratelimit.decorators import ratelimit)
+# ifanye kazi bila kubadilisha imports.
+try:
+    import ratelimit  # noqa: F401
+except ImportError:
+    import sys as _sys
+    try:
+        import django_ratelimit as _dj_ratelimit
+        _sys.modules['ratelimit'] = _dj_ratelimit
+        # Submodules
+        for _sub in ('decorators', 'core', 'exceptions', 'middleware', 'apps', 'checks'):
+            try:
+                _mod = __import__(f'django_ratelimit.{_sub}', fromlist=[_sub])
+                _sys.modules[f'ratelimit.{_sub}'] = _mod
+            except ImportError:
+                pass
+    except ImportError:
+        pass
