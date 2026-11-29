@@ -1,5 +1,7 @@
 """Seed demo data for demonstration. Idempotent (get_or_create)."""
 from decimal import Decimal
+import urllib.request
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from core.models import (
@@ -7,6 +9,29 @@ from core.models import (
     TableQrToken, MenuCategory, MenuItem, KitchenStation,
     InventoryCategory, InventoryItem, Supplier, ExpenseCategory,
 )
+
+
+IMAGE_URLS = {
+    "Ugali Maharage": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800",
+    "Ugali Nyama": "https://images.unsplash.com/photo-1544025162-811114215b2e?w=800",
+    "Ugali Samaki": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800",
+    "Wali Maharage": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800",
+    "Wali Nyama": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
+    "Pilau ya Kuku": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800",
+    "Biryani ya Nyama": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800",
+    "Chips Mayai": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800",
+    "Chips Plain": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800",
+    "Chips Kuku": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800",
+    "Kuku Kwa Kupaka": "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800",
+    "Nyama Choma (1/2kg)": "https://images.unsplash.com/photo-1544025162-811114215b2e?w=800",
+    "Mishkaki wa Ng'ombe": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800",
+    "Mishkaki wa Kuku": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800",
+    "Samosas (3pcs)": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800",
+    "Coca Cola 500ml": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800",
+    "Fanta 500ml": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800",
+    "Juice ya Embe": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800",
+    "Juice ya Machungwa": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800",
+}
 
 DEMO_PASSWORD = "KukuWali2026!"
 
