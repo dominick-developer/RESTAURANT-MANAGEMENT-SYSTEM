@@ -330,9 +330,15 @@ def order_checkout(request, token):
 # ═══════════════════════════════════════════════════
 def order_confirmation(request, order_id):
     order = get_object_or_404(Order, id=order_id)
+    try:
+        settings_obj = order.restaurant.settings
+    except Exception:
+        settings_obj = None
     return render(request, "core/order_confirmation.html", {
         "order": order,
-        "customer_session": order.customer_session,
+        "promo_enabled": True,
+        "promo_heading": getattr(settings_obj, "promo_heading", None) or "MORE ORDERS. MORE REWARDS!",
+        "promo_message": getattr(settings_obj, "promo_message", None) or "Install our app today and enjoy exclusive rewards every time you visit us.",
     })
 
 
