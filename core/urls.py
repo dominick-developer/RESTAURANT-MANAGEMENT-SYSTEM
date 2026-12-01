@@ -66,8 +66,8 @@ urlpatterns = [
     path("menu/", views.menu_view, name="menu_view"),
     path("menu/create/", views.menu_item_create, name="menu_item_create"),
     path("menu/categories/create/", views.menu_category_create, name="menu_category_create"),
-    path("menu/categories/<uuid:cat_id>/edit/", views.menu_category_edit, name="menu_category_edit"),
-    path("menu/categories/<uuid:cat_id>/delete/", views.menu_category_delete, name="menu_category_delete"),
+    path("menu/categories/<int:cat_id>/edit/", views.menu_category_edit, name="menu_category_edit"),
+    path("menu/categories/<int:cat_id>/delete/", views.menu_category_delete, name="menu_category_delete"),
     path("menu/<uuid:item_id>/edit/", views.menu_item_edit, name="menu_item_edit"),
     path("menu/<uuid:item_id>/toggle/", views.menu_item_toggle, name="menu_item_toggle"),
 
@@ -97,8 +97,8 @@ urlpatterns = [
     # Inventory
     path("inventory/", views.inventory_view, name="inventory_view"),
     path("inventory/create/", views.inventory_item_create, name="inventory_item_create"),
-    path("inventory/<uuid:item_id>/edit/", views.inventory_item_edit, name="inventory_item_edit"),
-    path("inventory/<uuid:item_id>/tx/", views.inventory_transaction_create, name="inventory_transaction_create"),
+    path("inventory/<int:item_id>/edit/", views.inventory_item_edit, name="inventory_item_edit"),
+    path("inventory/<int:item_id>/tx/", views.inventory_transaction_create, name="inventory_transaction_create"),
     path("inventory/transactions/", views.inventory_transactions_list, name="inventory_transactions"),
 
     # Recipes
@@ -109,12 +109,12 @@ urlpatterns = [
     path("suppliers/", views.suppliers_view, name="suppliers_view"),
     path("suppliers/create/", views.supplier_create, name="supplier_create"),
     path("purchase-orders/", views.purchase_orders_view, name="purchase_orders_view"),
-    path("purchase-orders/<uuid:po_id>/receive/", views.purchase_order_receive, name="purchase_order_receive"),
+    path("purchase-orders/<int:po_id>/receive/", views.purchase_order_receive, name="purchase_order_receive"),
 
     # Expenses
     path("expenses/", views.expenses_view, name="expenses_view"),
     path("expenses/create/", views.expense_create, name="expense_create"),
-    path("expenses/<uuid:expense_id>/approve/", views.expense_approve, name="expense_approve"),
+    path("expenses/<int:expense_id>/approve/", views.expense_approve, name="expense_approve"),
 
     # Payment Config
     path("payment-config/", views.payment_config, name="payment_config"),
@@ -125,7 +125,7 @@ urlpatterns = [
     path("api/waiter/orders/", api_views.api_waiter_orders, name="api_waiter_orders"),
     path("api/manager/stats/", api_views.api_manager_stats, name="api_manager_stats"),
     path("api/heartbeat/", api_views.api_heartbeat, name="api_heartbeat"),
-    path("api/items/<uuid:item_id>/status/", api_views.api_item_status_update, name="api_item_status_update"),
+    path("api/items/<int:item_id>/status/", api_views.api_item_status_update, name="api_item_status_update"),
     path("api/call-waiter/<uuid:token>/", api_views.api_call_waiter, name="api_call_waiter"),
     path("api/notifications/<int:notif_id>/resolve/", api_views.api_resolve_call, name="api_resolve_call"),
     path("api/manager/delayed/", api_views.api_manager_delayed, name="api_manager_delayed"),
