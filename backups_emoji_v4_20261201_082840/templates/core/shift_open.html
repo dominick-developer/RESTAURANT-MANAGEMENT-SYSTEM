@@ -1,0 +1,21 @@
+{% extends "admin_base.html" %}
+{% block title %}Fungua Shift{% endblock %}
+{% block page_title %}&#9654; Fungua Shift{% endblock %}
+{% block content %}
+<div class="max-w-md">
+    <form method="post" class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex gap-2">
+            <button class="brand-orange text-white px-6 py-2.5 rounded-lg font-semibold">Fungua</button>
+            <a href="{% url 'my_shift' %}" class="px-6 py-2.5 bg-gray-200 rounded-lg">Ghairi</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

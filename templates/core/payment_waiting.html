@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Inasubiri Malipo{% endblock %}
+{% block body %}
+<div class="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center">
+
+        <div class="w-24 h-24 rounded-full bg-orange-100 flex items-center justify-center text-5xl mx-auto mb-6">&#128241;</div>
+
+        <h1 class="text-2xl font-extrabold text-gray-900 mb-2">Angalia Simu Yako</h1>
+        <p class="text-gray-600 mb-6">
+            Tumetuma ombi la malipo kwa
+            <strong class="text-gray-900">{{ order.customer_phone|default:"simu yako" }}</strong>
+        </p>
+
+        <div class="bg-gray-50 rounded-2xl p-6 mb-6">
+            <p class="text-xs text-gray-500 uppercase font-semibold mb-1">Kiasi</p>
+            <p class="text-3xl font-extrabold text-orange-600 mb-3">TZS {{ order.total_amount|floatformat:0 }}</p>
+            <p class="text-xs text-gray-500">Oda #{{ order.order_number }}</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 mb-4">
+            <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm font-semibold text-gray-700">Inasubiri uthibitisho...</p>
+        </div>
+
+        <p class="text-xs text-gray-500">
+            Ingiza PIN yako kwenye simu yako.<br>
+            Usifunge ukurasa huu.
+        </p>
+
+        <div class="mt-6 pt-6 border-t">
+            <a href="{% url 'order_track' session_token=order.customer_session.token %}" class="text-sm text-gray-500 hover:text-orange-600">
+                Fuatilia oda yako &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+const STATUS_URL = "{% url 'payment_status' payment.id %}";
+const CONFIRM_URL = "{% url 'order_confirmation' order.id %}";
+let attempts = 0;
+const MAX_ATTEMPTS = 100;
+
+const check = async () => {
+    attempts++;
+    try {
+        const res = await fetch(STATUS_URL);
+        const data = await res.json();
+
+        if (data.status === "PAID") {
+            window.location.href = CONFIRM_URL;
+            return;
+        }
+        if (data.status === "FAILED") {
+            alert("Malipo hayakufanikiwa. Tafadhali jaribu tena au lipa kwa mhudumu.");
+            return;
+        }
+        if (attempts >= MAX_ATTEMPTS) {
+            alert("Muda wa kusubiri umekwisha. Kama ulilipa, mwambie mhudumu akagua.");
+            return;
+        }
+        setTimeout(check, 3000);
+    } catch (e) {
+        setTimeout(check, 5000);
+    }
+};
+
+setTimeout(check, 3000);
+</script>
+{% endblock %}

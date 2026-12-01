@@ -1,4 +1,4 @@
-﻿{% load static %}
+&#65279;{% load static %}
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -23,7 +23,7 @@
             </div>
             {% if loyalty %}
             <div class="bg-orange-100 border border-orange-200 rounded-lg px-3 py-1.5 flex items-center gap-2">
-                <span class="text-xl">🌟</span>
+                <span class="text-xl">&#127775;</span>
                 <div>
                     <p class="text-xs text-orange-800 font-bold leading-none">Points Zako</p>
                     <p class="text-lg font-black text-orange-600 leading-none">{{ loyalty.points_balance }}</p>
@@ -45,7 +45,7 @@
                 <!-- SUBMITTED -->
                 <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                     <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-orange-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
-                        📝
+                        &#128221;
                     </div>
                     <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-orange-100 bg-orange-50 shadow-sm">
                         <p class="font-bold text-orange-800">Oda Imepokelewa</p>
@@ -56,7 +56,7 @@
                 <!-- PREPARING -->
                 <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}is-active{% endif %}">
                     <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}bg-orange-500 text-white{% else %}bg-gray-200 text-gray-400{% endif %} shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
-                        🍳
+                        &#127859;
                     </div>
                     <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}border-orange-100 bg-orange-50{% else %}border-gray-100 bg-white{% endif %} shadow-sm">
                         <p class="font-bold {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}text-orange-800{% else %}text-gray-500{% endif %}">Inapikwa</p>
@@ -67,7 +67,7 @@
                 <!-- READY -->
                 <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}is-active{% endif %}">
                     <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}bg-green-500 text-white{% else %}bg-gray-200 text-gray-400{% endif %} shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
-                        ✅
+                        &#9989;
                     </div>
                     <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}border-green-100 bg-green-50{% else %}border-gray-100 bg-white{% endif %} shadow-sm">
                         <p class="font-bold {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}text-green-800{% else %}text-gray-500{% endif %}">Tayari</p>
@@ -94,18 +94,18 @@
                 <p class="text-orange-50 text-sm mb-4">{{ order.restaurant.settings.promo_message }}</p>
                 
                 <ul class="space-y-1 mb-6 text-sm font-medium text-orange-100">
-                    <li class="flex items-center gap-2">🔔 Receive real-time order notifications.</li>
-                    <li class="flex items-center gap-2">🌟 Earn loyalty points with every eligible purchase.</li>
-                    <li class="flex items-center gap-2">🎁 Unlock exclusive rewards and discounts.</li>
+                    <li class="flex items-center gap-2">&#128276; Receive real-time order notifications.</li>
+                    <li class="flex items-center gap-2">&#127775; Earn loyalty points with every eligible purchase.</li>
+                    <li class="flex items-center gap-2">&#127873; Unlock exclusive rewards and discounts.</li>
                 </ul>
                 
                 <button id="installAppBtn" onclick="triggerPWAInstall()" class="w-full bg-white text-orange-600 font-extrabold py-3 rounded-xl shadow-md hover:bg-orange-50 transition flex justify-center items-center gap-2">
-                    📲 INSTALL OUR APP NOW
+                    &#128242; INSTALL OUR APP NOW
                 </button>
-                <p id="installInstructions" class="hidden text-xs text-center text-orange-200 mt-2">Bonyeza menyu ya browser (⋮) na uchague "Add to Home Screen".</p>
+                <p id="installInstructions" class="hidden text-xs text-center text-orange-200 mt-2">Bonyeza menyu ya browser (&#8942;) na uchague "Add to Home Screen".</p>
                 
                 <button onclick="enableNotifications()" class="w-full mt-3 bg-orange-600 bg-opacity-50 border border-orange-400 text-white font-bold py-2 rounded-xl hover:bg-orange-600 transition text-sm">
-                    🔔 Washa Notifications
+                    &#128276; Washa Notifications
                 </button>
             </div>
         </div>
@@ -167,4 +167,4 @@
         // localStorage.setItem('pwa_dismissed', 'true');
     </script>
 </body>
-</html>
+</html>

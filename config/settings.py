@@ -197,7 +197,13 @@ LOGGING = {
 AUTHENTICATION_BACKENDS = [
     "core.auth_backends.MultiModelBackend",
 ]
-
+# ═══════════════════════════════════════════════════
+# AZAMPAY PAYMENT INTEGRATION
+# ═══════════════════════════════════════════════════
+AZAMPAY_CLIENT_ID = os.getenv("AZAMPAY_CLIENT_ID", "")
+AZAMPAY_CLIENT_SECRET = os.getenv("AZAMPAY_CLIENT_SECRET", "")
+AZAMPAY_ENV = os.getenv("AZAMPAY_ENV", "sandbox")  # "sandbox" au "production"
+AZAMPAY_WEBHOOK_SECRET = os.getenv("AZAMPAY_WEBHOOK_SECRET", "")
 # ═══════════════════════════════════════════════════
 # SHIM: django-ratelimit v4+ module name compatibility
 # ═══════════════════════════════════════════════════

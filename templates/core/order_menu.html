@@ -1,4 +1,4 @@
-﻿{% load static %}
+&#65279;{% load static %}
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -29,7 +29,7 @@
                 <p class="text-sm font-medium text-gray-500">Meza: <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-md font-bold">{{ table.label }}</span></p>
             </div>
             <a href="{% url 'order_cart' token=table.qr_token.token %}" class="bg-gray-900 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-black transition shadow-md flex items-center gap-2">
-                🛒 <span class="hidden sm:inline">Cart</span> ({{ cart|length }})
+                &#128722; <span class="hidden sm:inline">Cart</span> ({{ cart|length }})
             </a>
         </div>
     </header>
@@ -58,7 +58,7 @@
     <!-- Orodha ya Chakula -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div id="noResults" class="hidden text-center py-20 text-gray-500">
-            <p class="text-7xl mb-4">🔍</p>
+            <p class="text-7xl mb-4">&#128269;</p>
             <p class="text-2xl font-bold text-gray-800">Hakuna chakula kilichopatikana</p>
             <p class="mt-2">Jaribu kutafuta kwa jina lingine.</p>
         </div>
@@ -139,7 +139,7 @@
                         <div class="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-3xl shadow-2xl relative flex flex-col md:flex-row overflow-hidden animate-fade-in">
                             
                             <!-- Kitufe cha Kufunga (Mobile) -->
-                            <button onclick="closeModal('{{ item.id }}')" class="absolute top-4 right-4 md:hidden bg-white text-gray-800 rounded-full w-10 h-10 flex items-center justify-center font-bold shadow-lg z-10">✕</button>
+                            <button onclick="closeModal('{{ item.id }}')" class="absolute top-4 right-4 md:hidden bg-white text-gray-800 rounded-full w-10 h-10 flex items-center justify-center font-bold shadow-lg z-10">&#10005;</button>
                             
                             <!-- Sehemu ya Picha (Kushoto kwenye PC, Juu kwenye Simu) -->
                             <div class="w-full md:w-1/2 h-72 md:h-auto bg-gray-100 relative shrink-0">
@@ -173,7 +173,7 @@
                             <!-- Sehemu ya Maelezo (Kulia kwenye PC, Chini kwenye Simu) -->
                             <div class="w-full md:w-1/2 flex flex-col h-full bg-white relative">
                                 <!-- Kitufe cha Kufunga (Desktop) -->
-                                <button onclick="closeModal('{{ item.id }}')" class="hidden md:flex absolute top-4 right-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full w-10 h-10 items-center justify-center font-bold z-10 transition">✕</button>
+                                <button onclick="closeModal('{{ item.id }}')" class="hidden md:flex absolute top-4 right-4 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full w-10 h-10 items-center justify-center font-bold z-10 transition">&#10005;</button>
                                 
                                 <div class="p-6 md:p-8 overflow-y-auto flex-grow flex flex-col">
                                     
@@ -192,14 +192,14 @@
                                     <div class="grid grid-cols-1 gap-4 mb-8">
                                         <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
                                             <h4 class="font-bold text-orange-800 mb-1 text-sm flex items-center gap-2">
-                                                <span class="text-lg">🥘</span> Viungo (Ingredients)
+                                                <span class="text-lg">&#129368;</span> Viungo (Ingredients)
                                             </h4>
                                             <p class="text-gray-700 text-sm">{{ item.ingredients|default:"Nyama/Mboga, Vitunguu, Mafuta ya kupikia, Chumvi, Viungo vya asili." }}</p>
                                         </div>
 
                                         <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
                                             <h4 class="font-bold text-blue-800 mb-1 text-sm flex items-center gap-2">
-                                                <span class="text-lg">💪</span> Virutubisho (Nutrition)
+                                                <span class="text-lg">&#128170;</span> Virutubisho (Nutrition)
                                             </h4>
                                             <p class="text-gray-700 text-sm">{{ item.nutrition_info|default:"Protini: 25g, Wanga: 40g, Mafuta: 15g, Kalori: 450 kcal" }}</p>
                                         </div>
@@ -238,7 +238,7 @@
     {% if cart %}
     <div class="cart-float">
         <a href="{% url 'order_cart' token=table.qr_token.token %}" class="bg-green-600 text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-2 hover:bg-green-700 transition font-extrabold text-lg border-4 border-white">
-            🛒 Angalia Oda ({{ cart|length }})
+            &#128722; Angalia Oda ({{ cart|length }})
         </a>
     </div>
     {% endif %}
@@ -302,4 +302,4 @@
         }
     </script>
 </body>
-</html>
+</html>

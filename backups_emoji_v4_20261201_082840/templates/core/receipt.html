@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>Risiti {{ order.order_number }}</title>
+<style>
+    body { font-family: 'Courier New', monospace; max-width: 320px; margin: 20px auto; font-size: 12px; }
+    h1 { text-align: center; font-size: 16px; margin: 0 0 4px 0; }
+    .center { text-align: center; }
+    .line { border-top: 1px dashed #333; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 2px 0; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    @media print { .no-print { display: none; } }
+</style>
+</head><body>
+<h1>{{ order.restaurant.name }}</h1>
+<p class="center">{{ order.restaurant.address }}</p>
+<p class="center">Tel: {{ order.restaurant.phone }}</p>
+<div class="line"></div>
+<p>Risiti #: {{ order.order_number }}</p>
+<p>Tarehe: {{ order.created_at|date:"d/m/Y H:i" }}</p>
+<p>Meza: {{ order.table.label|default:"Takeaway" }}</p>
+{% if order.customer_name %}<p>Mteja: {{ order.customer_name }}</p>{% endif %}
+<div class="line"></div>
+<table>
+{% for it in order.items.all %}
+<tr><td>{{ it.quantity }}&#215; {{ it.name_snapshot }}</td><td class="right">TZS {{ it.line_total|floatformat:0 }}</td></tr>
+{% endfor %}
+</table>
+<div class="line"></div>
+<table>
+<tr><td>Subtotal</td><td class="right">TZS {{ order.subtotal|floatformat:0 }}</td></tr>
+{% if order.tax_amount > 0 %}<tr><td>VAT</td><td class="right">TZS {{ order.tax_amount|floatformat:0 }}</td></tr>{% endif %}
+{% if order.service_charge > 0 %}<tr><td>Service</td><td class="right">TZS {{ order.service_charge|floatformat:0 }}</td></tr>{% endif %}
+<tr class="bold"><td>JUMLA</td><td class="right">TZS {{ order.total_amount|floatformat:0 }}</td></tr>
+<tr><td>Malipo</td><td class="right">{{ order.get_payment_status_display }}</td></tr>
+</table>
+<div class="line"></div>
+<p class="center">Asante kwa kuja!</p>
+<p class="center">Karibu tena &#128591;</p>
+<div class="no-print" style="margin-top: 20px; text-align: center;">
+    <button onclick="window.print()" style="padding: 10px 20px; background: #F47721; color: white; border: none; border-radius: 6px; cursor: pointer;">&#128424;&#65039; Chapisha</button>
+</div>
+</body></html>

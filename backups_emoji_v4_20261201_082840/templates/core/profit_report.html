@@ -1,0 +1,35 @@
+{% extends "admin_base.html" %}
+{% block title %}Faida{% endblock %}
+{% block page_title %}&#128176; Ripoti ya Faida{% endblock %}
+{% block content %}
+<form method="get" class="mb-6 flex gap-3 items-end">
+    <div>
+        <label class="text-sm block mb-1">Kutoka</label>
+        <input type="date" name="from" value="{{ from_date }}" class="border rounded px-3 py-2">
+    </div>
+    <div>
+        <label class="text-sm block mb-1">Hadi</label>
+        <input type="date" name="to" value="{{ to_date }}" class="border rounded px-3 py-2">
+    </div>
+    <button class="brand-orange text-white px-6 py-2 rounded">Chuja</button>
+</form>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl p-6 shadow-sm border-l-4 border-green-500">
+        <p class="text-sm text-gray-500">Mauzo Yaliyolipwa</p>
+        <p class="text-2xl font-bold text-green-600 mt-1">TZS {{ sales|floatformat:0 }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-6 shadow-sm border-l-4 border-red-500">
+        <p class="text-sm text-gray-500">Gharama Zilizoidhinishwa</p>
+        <p class="text-2xl font-bold text-red-600 mt-1">TZS {{ expenses|floatformat:0 }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-6 shadow-sm border-l-4 border-navy">
+        <p class="text-sm text-gray-500">Faida (Gross)</p>
+        <p class="text-2xl font-bold text-navy mt-1">TZS {{ gross_profit|floatformat:0 }}</p>
+    </div>
+</div>
+
+<div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-900">
+    <strong>&#128204; Kumbuka:</strong> Faida hii ni makadirio ya jumla (mauzo &#8722; gharama). Kwa faida halisi (net), unahitaji kuhesabu kodi, mishahara, kodi za serikali, na uharibifu wa stock. Tumia ripoti hii kama kiongozi cha biashara, si hesabu ya mwisho ya uhasibu.
+</div>
+{% endblock %}

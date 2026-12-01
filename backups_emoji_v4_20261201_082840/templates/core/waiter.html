@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block title %}Waiter &#8211; {{ restaurant.name }}{% endblock %}
+{% block body %}
+
+<div id="waiter-app" class="min-h-screen bg-gray-100">
+
+    <!-- Top bar -->
+    <div class="brand-navy text-white sticky top-0 z-20 shadow-lg">
+        <div class="px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl">&#127869;&#65039;</div>
+                <div>
+                    <p class="font-bold text-base leading-tight">Waiter Dashboard</p>
+                    <p class="text-xs text-white/70">{{ restaurant.name }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div id="conn-status" class="flex items-center gap-1.5 bg-green-500/20 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <span id="conn-dot" class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    <span id="conn-text">Live</span>
+                </div>
+                <button onclick="toggleSound()" id="sound-toggle" class="w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg">&#128266;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Waiter Alerts (inakuja mbele) -->
+    <div id="call-alerts" class="px-3 pt-3 space-y-2"></div>
+
+    <!-- Table Status Strip -->
+    <div class="bg-white border-b px-3 py-3 overflow-x-auto">
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 px-1">Meza Zote</p>
+        <div id="tables-strip" class="flex gap-2"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white border-b sticky top-[64px] z-10">
+        <div class="flex px-2 py-2 gap-1 overflow-x-auto">
+            <button onclick="filterStatus('all')" data-filter="all"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white">
+                Zote (<span id="count-all">0</span>)
+            </button>
+            <button onclick="filterStatus('SUBMITTED')" data-filter="SUBMITTED"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#127381; Mpya (<span id="count-SUBMITTED">0</span>)
+            </button>
+            <button onclick="filterStatus('PREPARING')" data-filter="PREPARING"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#128293; Inapika (<span id="count-PREPARING">0</span>)
+            </button>
+            <button onclick="filterStatus('READY')" data-filter="READY"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#9989; Tayari (<span id="count-READY">0</span>)
+            </button>
+        </div>
+    </div>
+
+    <!-- Orders -->
+    <div id="orders-container" class="p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div class="col-span-full text-center py-16 text-gray-400">
+            <p class="text-5xl mb-3">&#9203;</p>
+            <p class="font-semibold">Inatafuta orders...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const WAITER = {
+    pollInterval: 4000,
+    apiUrl: "{% url 'api_waiter_orders' %}",
+    advanceUrl: "{% url 'api_order_advance' '00000000-0000-0000-0000-000000000000' %}",
+    soundEnabled: localStorage.getItem('waiter_sound') !== 'off',
+    currentFilter: 'all',
+    seenReadyIds: new Set(JSON.parse(localStorage.getItem('waiter_seen_ready') || '[]')),
+    seenCallIds: new Set(JSON.parse(localStorage.getItem('waiter_seen_calls') || '[]')),
+    firstLoad: true,
+};
+
+function playBeep() {
+    if (!WAITER.soundEnabled) return;
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.3].forEach((offset, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = i === 0 ? 880 : 1100;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, ctx.currentTime + offset);
+            gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.25);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.3);
+        });
+    } catch(e) {}
+}
+
+function toggleSound() {
+    WAITER.soundEnabled = !WAITER.soundEnabled;
+    localStorage.setItem('waiter_sound', WAITER.soundEnabled ? 'on' : 'off');
+    document.getElementById('sound-toggle').textContent = WAITER.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    if (WAITER.soundEnabled) playBeep();
+}
+
+async function pollOrders() {
+    try {
+        const res = await fetch(WAITER.apiUrl, { credentials: 'same-origin' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        document.getElementById('conn-dot').className = 'w-2 h-2 bg-green-400 rounded-full animate-pulse';
+        document.getElementById('conn-text').textContent = 'Live';
+
+        renderTables(data.tables);
+        renderOrders(data.orders);
+    } catch (e) {
+        document.getElementById('conn-dot').className = 'w-2 h-2 bg-red-500 rounded-full';
+        document.getElementById('conn-text').textContent = 'Offline';
+    }
+}
+
+function renderTables(tables) {
+    const strip = document.getElementById('tables-strip');
+    strip.innerHTML = tables.map(t => {
+        const colors = {
+            AVAILABLE: 'bg-green-100 text-green-700 border-green-300',
+            OCCUPIED: 'bg-orange-100 text-orange-700 border-orange-300',
+            RESERVED: 'bg-blue-100 text-blue-700 border-blue-300',
+            AWAITING_CLEANING: 'bg-yellow-100 text-yellow-700 border-yellow-300',
+            OUT_OF_SERVICE: 'bg-gray-100 text-gray-500 border-gray-300',
+        };
+        return `<div class="flex-shrink-0 ${colors[t.status] || colors.OUT_OF_SERVICE} border-2 px-3 py-2 rounded-lg text-xs font-bold text-center min-w-[80px]">
+            ${escapeHtml(t.label)}
+        </div>`;
+    }).join('');
+}
+
+function renderOrders(orders) {
+    let filtered = orders;
+    if (WAITER.currentFilter !== 'all') {
+        filtered = orders.filter(o => o.status === WAITER.currentFilter);
+    }
+
+    document.getElementById('count-all').textContent = orders.length;
+    ['SUBMITTED', 'ACCEPTED', 'PREPARING', 'READY'].forEach(s => {
+        const el = document.getElementById('count-' + s);
+        if (el) el.textContent = orders.filter(o => o.status === s).length;
+    });
+
+    // Detect new READY orders (play beep)
+    const newReady = orders.filter(o => o.status === 'READY' && !WAITER.seenReadyIds.has(o.id));
+    newReady.forEach(o => WAITER.seenReadyIds.add(o.id));
+    if (newReady.length > 0 && !WAITER.firstLoad) {
+        playBeep();
+    }
+    localStorage.setItem('waiter_seen_ready', JSON.stringify([...WAITER.seenReadyIds].slice(-100)));
+    WAITER.firstLoad = false;
+
+    const container = document.getElementById('orders-container');
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-16 text-gray-400">
+                <p class="text-5xl mb-3">\u2705</p>
+                <p class="font-semibold">Hakuna orders</p>
+            </div>`;
+        return;
+    }
+
+    // Sort: READY first, then SUBMITTED, then by time
+    filtered.sort((a, b) => {
+        const p = { READY: 0, SUBMITTED: 1, PREPARING: 2, ACCEPTED: 3 };
+        if (p[a.status] !== p[b.status]) return p[a.status] - p[b.status];
+        return new Date(a.created_at) - new Date(b.created_at);
+    });
+
+    container.innerHTML = filtered.map(o => renderCard(o, newReady.some(r => r.id === o.id))).join('');
+}
+
+function renderCard(order, isNew) {
+    const s = {
+        SUBMITTED: { bg: 'border-blue-500', badge: 'bg-blue-100 text-blue-700', label: '\uD83C\uDD95 Mpya', action: null },
+        ACCEPTED: { bg: 'border-indigo-500', badge: 'bg-indigo-100 text-indigo-700', label: '\u2713 Imekubaliwa', action: null },
+        PREPARING: { bg: 'border-yellow-500', badge: 'bg-yellow-100 text-yellow-700', label: '\uD83D\uDD25 Inapika', action: null },
+        READY: { bg: 'border-green-500', badge: 'bg-green-100 text-green-700', label: '\u2705 Tayari', action: { label: '\uD83C\uDF7D\uFE0F Serve (Nimetoa)', color: 'bg-green-600 hover:bg-green-700' } },
+        SERVED: { bg: 'border-teal-500', badge: 'bg-teal-100 text-teal-700', label: '\uD83C\uDF7D\uFE0F Imetolewa', action: { label: '\u2713 Kamilisha', color: 'bg-teal-600 hover:bg-teal-700' } },
+    }[order.status] || { bg: 'border-gray-400', badge: 'bg-gray-100 text-gray-700', label: order.status_display, action: null };
+
+    const elapsed = order.elapsed_minutes;
+    const timeColor = elapsed > 30 ? 'text-red-600 font-bold' : elapsed > 15 ? 'text-orange-600 font-bold' : 'text-gray-500';
+
+    const itemsHtml = order.items.map(it => `
+        <div class="flex justify-between text-sm py-1.5 border-b border-gray-100 last:border-0">
+            <div class="flex-1 min-w-0">
+                <span class="font-bold">${it.quantity}\u00D7</span>
+                <span class="ml-1">${escapeHtml(it.name)}</span>
+                <span class="ml-1 text-xs text-gray-400">[${escapeHtml(it.station)}]</span>
+                ${it.notes ? `<div class="text-xs text-orange-600 mt-1 ml-4">\uD83D\uDCDD ${escapeHtml(it.notes)}</div>` : ''}
+            </div>
+        </div>
+    `).join('');
+
+    return `
+        <div class="bg-white rounded-xl shadow border-l-4 ${s.bg} ${isNew ? 'ring-4 ring-green-300' : ''}">
+            <div class="p-4">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-mono text-xs text-gray-500">${order.order_number}</p>
+                        <p class="font-extrabold text-2xl text-gray-900">${escapeHtml(order.table)}</p>
+                        ${order.customer_name ? `<p class="text-xs text-gray-500">\uD83D\uDC64 ${escapeHtml(order.customer_name)}</p>` : ''}
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${s.badge}">${s.label}</span>
+                        <p class="text-xs ${timeColor} mt-1">\u23F1\uFE0F ${elapsed} min</p>
+                        <p class="text-xs text-gray-400">${order.created_at_short}</p>
+                    </div>
+                </div>
+                <div class="mb-3">${itemsHtml}</div>
+                <div class="flex justify-between items-center mb-3 pb-3 border-b border-gray-100">
+                    <span class="text-sm font-bold text-gray-700">Jumla</span>
+                    <span class="font-extrabold text-lg text-orange-600">TZS ${numberFormat(order.total_amount)}</span>
+                </div>
+                ${s.action ? `
+                <button onclick="advanceOrder('${order.id}', this)"
+                        class="w-full ${s.action.color} text-white py-3.5 rounded-xl font-extrabold text-base transition active:scale-95">
+                    ${s.action.label}
+                </button>` : `
+                <div class="text-center py-2 text-sm text-gray-500 font-medium">
+                    ${order.status === 'SUBMITTED' ? 'Inasubiri jikoni' : 'Jikoni inapika'}
+                </div>`}
+            </div>
+        </div>
+    `;
+}
+
+async function advanceOrder(orderId, btn) {
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '\u23F3';
+    try {
+        const url = WAITER.advanceUrl.replace('00000000-0000-0000-0000-000000000000', orderId);
+        const res = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+        });
+        if (res.ok) { pollOrders(); }
+        else { btn.disabled = false; btn.textContent = orig; alert('Imeshindwa'); }
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = orig;
+        alert('Mtandao umekatika');
+    }
+}
+
+function filterStatus(status) {
+    WAITER.currentFilter = status;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === status) {
+            btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white';
+        } else {
+            btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700';
+        }
+    });
+    pollOrders();
+}
+
+function getCookie(name) {
+    const v = `; ${document.cookie}`;
+    const p = v.split(`; ${name}=`);
+    return p.length === 2 ? p.pop().split(';').shift() : '';
+}
+
+function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text || '';
+    return d.innerHTML;
+}
+
+function numberFormat(n) {
+    return Math.round(n).toLocaleString('en-US');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('sound-toggle').textContent = WAITER.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    pollOrders();
+    setInterval(pollOrders, WAITER.pollInterval);
+    if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
+});
+</script>
+
+{% endblock %}

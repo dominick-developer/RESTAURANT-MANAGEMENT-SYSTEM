@@ -4,6 +4,7 @@ from . import views
 from . import views_customer
 from . import platform_views
 from . import api_views
+from . import payment_views
 
 urlpatterns = [
     path("", views.home, name="home"),

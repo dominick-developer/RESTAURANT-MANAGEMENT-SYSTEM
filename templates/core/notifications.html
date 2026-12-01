@@ -1,27 +1,27 @@
-{% extends "admin_base.html" %}
-{% block title %}Notifications{% endblock %}
-{% block page_title %}🔔 Notifications{% endblock %}
-{% block page_actions %}
-    <form method="post" action="{% url 'notifications_mark_all' %}" class="inline">
-        {% csrf_token %}
-        <button class="px-4 py-2 bg-gray-700 text-white rounded-lg text-sm">&#10003; Weka Zote Soma</button>
-    </form>
-{% endblock %}
-{% block content %}
-<div class="bg-white rounded-xl shadow-sm overflow-hidden">
-    {% for n in items %}
-    <a href="{% url 'notification_open' n.id %}" class="block border-b hover:bg-gray-50 {% if not n.is_read %}bg-orange-50{% endif %}">
-        <div class="px-6 py-4">
-            <div class="flex justify-between">
-                <p class="font-semibold {% if not n.is_read %}text-orange{% endif %}">{{ n.title }}</p>
-                <span class="text-xs text-gray-500">{{ n.created_at|date:"d/m H:i" }}</span>
-            </div>
-            <p class="text-sm text-gray-600 mt-1">{{ n.message }}</p>
-            {% if n.role %}<span class="inline-block mt-2 text-xs bg-gray-100 px-2 py-0.5 rounded">{{ n.role }}</span>{% endif %}
-        </div>
-    </a>
-    {% empty %}
-    <div class="px-6 py-16 text-center text-gray-400">Hakuna notifications bado.</div>
-    {% endfor %}
-</div>
+{% extends "admin_base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}&#128276; Notifications{% endblock %}
+{% block page_actions %}
+    <form method="post" action="{% url 'notifications_mark_all' %}" class="inline">
+        {% csrf_token %}
+        <button class="px-4 py-2 bg-gray-700 text-white rounded-lg text-sm">&#10003; Weka Zote Soma</button>
+    </form>
+{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    {% for n in items %}
+    <a href="{% url 'notification_open' n.id %}" class="block border-b hover:bg-gray-50 {% if not n.is_read %}bg-orange-50{% endif %}">
+        <div class="px-6 py-4">
+            <div class="flex justify-between">
+                <p class="font-semibold {% if not n.is_read %}text-orange{% endif %}">{{ n.title }}</p>
+                <span class="text-xs text-gray-500">{{ n.created_at|date:"d/m H:i" }}</span>
+            </div>
+            <p class="text-sm text-gray-600 mt-1">{{ n.message }}</p>
+            {% if n.role %}<span class="inline-block mt-2 text-xs bg-gray-100 px-2 py-0.5 rounded">{{ n.role }}</span>{% endif %}
+        </div>
+    </a>
+    {% empty %}
+    <div class="px-6 py-16 text-center text-gray-400">Hakuna notifications bado.</div>
+    {% endfor %}
+</div>
 {% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Ingia &#8211; MDS Restaurant Manager{% endblock %}
+{% block body %}
+<div class="min-h-screen flex">
+
+    <!-- LEFT: Brand Panel (hidden on mobile) -->
+    <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#142B45] via-[#1e3a5f] to-[#0f1e30] text-white">
+        <div class="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
+
+            <!-- Top: Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-white font-extrabold text-xl border border-white/20">
+                    M
+                </div>
+                <div>
+                    <p class="font-extrabold text-lg leading-tight">MDS Restaurant Manager</p>
+                    <p class="text-xs text-white/60">Mwenda Digital Services</p>
+                </div>
+            </div>
+
+            <!-- Middle: Value Prop -->
+            <div class="py-8">
+                <h1 class="text-4xl xl:text-5xl font-extrabold leading-tight mb-6">
+                    Simamia mgahawa wako<br>
+                    <span class="text-[#F47721]">kwa urahisi.</span>
+                </h1>
+                <p class="text-lg text-white/70 leading-relaxed max-w-md">
+                    Mfumo mmoja wa QR ordering, waiter, kitchen, cashier, inventory, na ripoti &#8212; kwa ajili ya migahawa ya Tanzania.
+                </p>
+
+                <!-- Features -->
+                <div class="grid grid-cols-2 gap-4 mt-10 max-w-md">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm">&#128241;</div>
+                        <span class="text-sm font-semibold text-white/90">QR Ordering</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm">&#128104;&#8205;&#127859;</div>
+                        <span class="text-sm font-semibold text-white/90">Kitchen Display</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm">&#128176;</div>
+                        <span class="text-sm font-semibold text-white/90">Payments</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm">&#128202;</div>
+                        <span class="text-sm font-semibold text-white/90">Ripoti</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom: Footer -->
+            <div class="text-xs text-white/50">
+                &#169; 2026 Mwenda Digital Services &#183; Dar es Salaam, Tanzania
+            </div>
+        </div>
+
+        <!-- Decorative gradient blobs -->
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-[#F47721] opacity-10 rounded-full blur-3xl"></div>
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-500 opacity-10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- RIGHT: Login Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 bg-gray-50">
+        <div class="w-full max-w-md">
+
+            <!-- Mobile logo -->
+            <div class="lg:hidden text-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#142B45] to-[#1e3a5f] text-white font-extrabold text-2xl shadow-lg mb-3">M</div>
+                <h1 class="text-xl font-extrabold text-gray-900">MDS Restaurant Manager</h1>
+            </div>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-gray-900">Karibu tena &#128075;</h2>
+                <p class="text-gray-500 mt-2">Ingia kwenye akaunti yako kuendelea</p>
+            </div>
+
+            <!-- Errors -->
+            {% if form.errors %}
+            <div class="mb-5 p-4 bg-red-50 border-l-4 border-red-500 rounded-xl">
+                <p class="text-sm font-bold text-red-800">Barua pepe au neno la siri si sahihi.</p>
+                <p class="text-xs text-red-600 mt-1">Jaribu tena.</p>
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Barua Pepe</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">&#128231;</span>
+                        <input type="email" name="username" required autofocus
+                               placeholder="owner@demo.com"
+                               class="w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-xl text-base font-medium focus:border-orange-400 focus:ring-4 focus:ring-orange-100 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm font-bold text-gray-700">Neno la Siri</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">&#128274;</span>
+                        <input type="password" name="password" required
+                               placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"
+                               class="w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-xl text-base font-medium focus:border-orange-400 focus:ring-4 focus:ring-orange-100 outline-none transition">
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-[#F47721] hover:opacity-90 active:scale-[0.98] text-white font-extrabold py-3.5 rounded-xl text-base transition shadow-lg shadow-orange-500/20">
+                    Ingia &#8594;
+                </button>
+            </form>
+
+            <!-- Footer -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <p class="text-xs text-gray-500 text-center">
+                    Ukisahau neno la siri, wasiliana na msimamizi wa mfumo.
+                </p>
+            </div>
+
+            <!-- Demo hint -->
+            <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                <p class="text-xs font-bold text-blue-800 mb-2">&#129514; Demo accounts</p>
+                <div class="space-y-1 text-xs text-blue-700 font-mono">
+                    <p><strong>owner@demo.com</strong> / KukuWali2026! <span class="text-blue-500 font-sans">(Owner)</span></p>
+                    <p><strong>manager@demo.com</strong> / KukuWali2026! <span class="text-blue-500 font-sans">(Manager)</span></p>
+                    <p><strong>waiter@demo.com</strong> / KukuWali2026! <span class="text-blue-500 font-sans">(Waiter)</span></p>
+                    <p><strong>chef@demo.com</strong> / KukuWali2026! <span class="text-blue-500 font-sans">(Chef)</span></p>
+                    <p><strong>cashier@demo.com</strong> / KukuWali2026! <span class="text-blue-500 font-sans">(Cashier)</span></p>
+                    </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ action }} Kifaa{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <a href="{% url 'devices_view' %}" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-orange-600 font-semibold mb-3">
+            &#8592; Rudi kwenye Vifaa
+        </a>
+        <h1 class="text-3xl font-extrabold text-gray-900">&#128241; {{ action }} Kifaa</h1>
+        <p class="text-gray-500 mt-1">Ongeza simu au tablet itakayotumika kwenye mgahawa</p>
+    </div>
+
+    <form method="post" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+        {% csrf_token %}
+
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">Jina la Kifaa <span class="text-red-500">*</span></label>
+            <input type="text" name="name" required
+                   value="{{ device.name|default:'' }}"
+                   placeholder="Mfano: Kitchen Phone 01, Waiter Phone, Manager Phone"
+                   class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:border-orange-400 outline-none">
+            <p class="text-xs text-gray-500 mt-1">Tumia jina linaloeleweka kwa urahisi</p>
+        </div>
+
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">Aina ya Kifaa <span class="text-red-500">*</span></label>
+            <select name="device_type" id="device_type" required
+                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:border-orange-400 outline-none">
+                <option value="KITCHEN" {% if device.device_type == "KITCHEN" %}selected{% endif %}>&#128104;&#8205;&#127859; Kitchen Display (Jikoni)</option>
+                <option value="WAITER" {% if device.device_type == "WAITER" %}selected{% endif %}>&#127869;&#65039; Waiter (Mhudumu)</option>
+                <option value="MANAGER" {% if device.device_type == "MANAGER" %}selected{% endif %}>&#128202; Manager (Meneja)</option>
+                <option value="CASHIER" {% if device.device_type == "CASHIER" %}selected{% endif %}>&#128176; Cashier (Mhazini)</option>
+                <option value="RECEPTION" {% if device.device_type == "RECEPTION" %}selected{% endif %}>&#127919; Reception (Mapokezi)</option>
+            </select>
+        </div>
+
+        <div id="station-group" {% if device.device_type != "KITCHEN" and device %}class="hidden"{% endif %}>
+            <label class="block text-sm font-bold text-gray-700 mb-2">Jiko / Station (kwa Kitchen tu)</label>
+            <select name="kitchen_station"
+                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:border-orange-400 outline-none">
+                <option value="">&#8212; Chagua station &#8212;</option>
+                {% for s in stations %}
+                <option value="{{ s.id }}" {% if device.kitchen_station_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+            <p class="text-xs text-gray-500 mt-1">Kama hii ni simu ya jikoni, chagua station husika</p>
+        </div>
+
+        <div>
+            <label class="flex items-center gap-3 cursor-pointer p-4 bg-yellow-50 border-2 border-yellow-200 rounded-xl">
+                <input type="checkbox" name="sound_enabled" {% if device.sound_enabled or not device %}checked{% endif %} class="w-5 h-5">
+                <div>
+                    <p class="font-bold text-gray-900 text-sm">&#128266; Wezesha sauti ya tahadhari</p>
+                    <p class="text-xs text-gray-600">Itasikika beep pale oda mpya inapofika</p>
+                </div>
+            </label>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="bg-[#F47721] hover:opacity-90 text-white px-8 py-3 rounded-xl font-extrabold">
+                &#128190; {{ action }} Kifaa
+            </button>
+            <a href="{% url 'devices_view' %}" class="px-8 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold">
+                Ghairi
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('device_type').addEventListener('change', function() {
+    const group = document.getElementById('station-group');
+    if (this.value === 'KITCHEN') {
+        group.classList.remove('hidden');
+    } else {
+        group.classList.add('hidden');
+    }
+});
+</script>
+{% endblock %}

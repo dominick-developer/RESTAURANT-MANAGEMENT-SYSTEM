@@ -1,28 +1,28 @@
-{% extends "admin_base.html" %}
-{% block title %}Funga Shift{% endblock %}
-{% block page_title %}🔒 Funga Shift{% endblock %}
-{% block content %}
-<div class="max-w-lg">
-    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
-        <div class="grid grid-cols-2 gap-2 text-sm">
-            <div><span class="text-gray-500">Pesa ya Kuanzia:</span> <strong>TZS {{ shift.opening_cash|floatformat:0 }}</strong></div>
-            <div><span class="text-gray-500">Cash Iliyopokelewa:</span> <strong class="text-green-600">TZS {{ cash_received|floatformat:0 }}</strong></div>
-            <div class="col-span-2 border-t pt-2"><span class="text-gray-500">Inayotarajiwa:</span> <strong class="text-navy text-lg">TZS {{ expected|floatformat:0 }}</strong></div>
-        </div>
-    </div>
-    <form method="post" class="bg-white rounded-xl shadow-sm p-6 space-y-4">
-        {% csrf_token %}
-        {% for field in form %}
-        <div>
-            <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
-        </div>
-        {% endfor %}
-        <div class="flex gap-2">
-            <button class="bg-red-600 text-white px-6 py-2.5 rounded-lg font-semibold">Funga Shift</button>
-            <a href="{% url 'my_shift' %}" class="px-6 py-2.5 bg-gray-200 rounded-lg">Ghairi</a>
-        </div>
-    </form>
-</div>
+{% extends "admin_base.html" %}
+{% block title %}Funga Shift{% endblock %}
+{% block page_title %}&#128274; Funga Shift{% endblock %}
+{% block content %}
+<div class="max-w-lg">
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+        <div class="grid grid-cols-2 gap-2 text-sm">
+            <div><span class="text-gray-500">Pesa ya Kuanzia:</span> <strong>TZS {{ shift.opening_cash|floatformat:0 }}</strong></div>
+            <div><span class="text-gray-500">Cash Iliyopokelewa:</span> <strong class="text-green-600">TZS {{ cash_received|floatformat:0 }}</strong></div>
+            <div class="col-span-2 border-t pt-2"><span class="text-gray-500">Inayotarajiwa:</span> <strong class="text-navy text-lg">TZS {{ expected|floatformat:0 }}</strong></div>
+        </div>
+    </div>
+    <form method="post" class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex gap-2">
+            <button class="bg-red-600 text-white px-6 py-2.5 rounded-lg font-semibold">Funga Shift</button>
+            <a href="{% url 'my_shift' %}" class="px-6 py-2.5 bg-gray-200 rounded-lg">Ghairi</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

@@ -1,0 +1,37 @@
+{% extends "admin_base.html" %}
+{% block title %}Recipe &#8211; {{ item.name_en }}{% endblock %}
+{% block page_title %}&#129489;&#8205;&#127859; Recipe: {{ item.name_en }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 text-sm">
+        <strong>Bei ya kuuza:</strong> TZS {{ item.price|floatformat:0 }}<br>
+        <span class="text-gray-600">Ongeza viungo na kiasi kinachotumika kwa bidhaa moja. Stock itapunguzwa moja kwa moja kila oda inapokamilika.</span>
+    </div>
+    <form method="post" class="bg-white rounded-xl shadow-sm p-6">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        <table class="w-full text-sm mb-4">
+            <thead class="bg-gray-50 text-left text-gray-600">
+                <tr>
+                    <th class="px-3 py-2">Kiungo</th>
+                    <th class="px-3 py-2">Kiasi</th>
+                    <th class="px-3 py-2">Futa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in formset %}
+                <tr class="border-t">
+                    <td class="px-3 py-2">{{ form.id }}{{ form.inventory_item }}</td>
+                    <td class="px-3 py-2">{{ form.quantity }}</td>
+                    <td class="px-3 py-2 text-center">{{ form.DELETE }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="flex gap-2">
+            <button class="brand-orange text-white px-6 py-2.5 rounded-lg font-semibold">&#128190; Hifadhi Recipe</button>
+            <a href="{% url 'recipes_view' %}" class="px-6 py-2.5 bg-gray-200 rounded-lg">Ghairi</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+&#65279;{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuatilia Oda - {{ order.restaurant.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+        @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.5; } 80%, 100% { transform: scale(1.3); opacity: 0; } }
+    </style>
+</head>
+<body class="pb-10">
+
+    <!-- Kichwa -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-extrabold text-gray-900">{{ order.restaurant.name }}</h1>
+                <p class="text-xs text-gray-500">Oda: <strong class="text-orange-600">{{ order.order_number }}</strong></p>
+            </div>
+            {% if loyalty %}
+            <div class="bg-orange-100 border border-orange-200 rounded-lg px-3 py-1.5 flex items-center gap-2">
+                <span class="text-xl">&#127775;</span>
+                <div>
+                    <p class="text-xs text-orange-800 font-bold leading-none">Points Zako</p>
+                    <p class="text-lg font-black text-orange-600 leading-none">{{ loyalty.points_balance }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 mt-6">
+        
+        <!-- Hali ya Oda (Timeline) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+            <h2 class="text-xl font-extrabold text-gray-900 mb-6">Hali ya Oda Yako</h2>
+            
+            <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-200 before:to-transparent">
+                
+                {% with status=order.status %}
+                <!-- SUBMITTED -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-orange-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                        &#128221;
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-orange-100 bg-orange-50 shadow-sm">
+                        <p class="font-bold text-orange-800">Oda Imepokelewa</p>
+                        <p class="text-xs text-orange-600">Tunapitia oda yako kwa sasa.</p>
+                    </div>
+                </div>
+
+                <!-- PREPARING -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}is-active{% endif %}">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}bg-orange-500 text-white{% else %}bg-gray-200 text-gray-400{% endif %} shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                        &#127859;
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}border-orange-100 bg-orange-50{% else %}border-gray-100 bg-white{% endif %} shadow-sm">
+                        <p class="font-bold {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}text-orange-800{% else %}text-gray-500{% endif %}">Inapikwa</p>
+                        <p class="text-xs {% if status == 'PREPARING' or status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}text-orange-600{% else %}text-gray-400{% endif %}">Wapishi wetu wanatengeneza chakula chako.</p>
+                    </div>
+                </div>
+
+                <!-- READY -->
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}is-active{% endif %}">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}bg-green-500 text-white{% else %}bg-gray-200 text-gray-400{% endif %} shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                        &#9989;
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}border-green-100 bg-green-50{% else %}border-gray-100 bg-white{% endif %} shadow-sm">
+                        <p class="font-bold {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}text-green-800{% else %}text-gray-500{% endif %}">Tayari</p>
+                        <p class="text-xs {% if status == 'READY' or status == 'SERVED' or status == 'COMPLETED' %}text-green-600{% else %}text-gray-400{% endif %}">Chakula chako kiko tayari!</p>
+                    </div>
+                </div>
+                {% endwith %}
+
+            </div>
+        </div>
+
+        <!-- PROMO BANNER (PWA INSTALL & LOYALTY) -->
+        {% if order.restaurant.settings.promo_banner_enabled %}
+        <div id="promoBanner" class="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl shadow-lg p-6 text-white relative overflow-hidden">
+            <!-- Mapambo ya Nyuma -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-white opacity-10 rounded-full"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="bg-white text-orange-600 text-xs font-black px-2 py-1 rounded-full uppercase tracking-wider">App Exclusive</span>
+                </div>
+                <h2 class="text-2xl font-black mb-2">{{ order.restaurant.settings.promo_heading }}</h2>
+                <p class="text-orange-50 text-sm mb-4">{{ order.restaurant.settings.promo_message }}</p>
+                
+                <ul class="space-y-1 mb-6 text-sm font-medium text-orange-100">
+                    <li class="flex items-center gap-2">&#128276; Receive real-time order notifications.</li>
+                    <li class="flex items-center gap-2">&#127775; Earn loyalty points with every eligible purchase.</li>
+                    <li class="flex items-center gap-2">&#127873; Unlock exclusive rewards and discounts.</li>
+                </ul>
+                
+                <button id="installAppBtn" onclick="triggerPWAInstall()" class="w-full bg-white text-orange-600 font-extrabold py-3 rounded-xl shadow-md hover:bg-orange-50 transition flex justify-center items-center gap-2">
+                    &#128242; INSTALL OUR APP NOW
+                </button>
+                <p id="installInstructions" class="hidden text-xs text-center text-orange-200 mt-2">Bonyeza menyu ya browser (&#8942;) na uchague "Add to Home Screen".</p>
+                
+                <button onclick="enableNotifications()" class="w-full mt-3 bg-orange-600 bg-opacity-50 border border-orange-400 text-white font-bold py-2 rounded-xl hover:bg-orange-600 transition text-sm">
+                    &#128276; Washa Notifications
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- JavaScript kwa PWA Install & Notifications -->
+    <script>
+        let deferredPrompt;
+
+        // 1. Kusikiliza tukio la PWA Install
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        // 2. Kazi ya Kubonyeza Kitufe cha Install
+        function triggerPWAInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Mteja amekubali kuinstall app');
+                        document.getElementById('promoBanner').style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                // Kama browser haitoi prompt (mfano iOS Safari), onyesha maelekezo
+                document.getElementById('installInstructions').classList.remove('hidden');
+            }
+        }
+
+        // 3. Kazi ya Kuomba Ruhusa ya Notifications
+        function enableNotifications() {
+            if (!("Notification" in window)) {
+                alert("Browser yako haiungi mkono notifications.");
+                return;
+            }
+
+            Notification.requestPermission().then((permission) => {
+                if (permission === "granted") {
+                    alert("Asante! Sasa utapokea taarifa za oda yako.");
+                    // Hapa unaweza kutuma subscription kwenda backend (kwa sasa tunaruka WebPush API)
+                } else {
+                    alert("Umezuia notifications. Unaweza kuwasha kwenye settings za browser.");
+                }
+            });
+        }
+
+        // 4. Ficha Banner kama mtu amekwisha install (kwa kutumia localStorage)
+        if (window.matchMedia('(display-mode: standalone)').matches || localStorage.getItem('pwa_dismissed') === 'true') {
+            const banner = document.getElementById('promoBanner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        // Optional: Ficha banner ikiwa amebonyeza X (kama tunaweka X)
+        // localStorage.setItem('pwa_dismissed', 'true');
+    </script>
+</body>
+</html>

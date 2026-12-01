@@ -1,0 +1,62 @@
+{% extends "admin_base.html" %}
+{% block title %}Reconciliation{% endblock %}
+{% block page_title %}&#128202; Shift Reconciliation{% endblock %}
+{% block content %}
+<div class="max-w-2xl space-y-4">
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex justify-between mb-4">
+            <div>
+                <p class="text-xs text-gray-500">Cashier</p>
+                <p class="font-semibold">{{ shift.cashier.full_name }}</p>
+            </div>
+            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Imefungwa</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+            <div><span class="text-gray-500">Ilifunguliwa:</span> {{ shift.opened_at|date:"d/m/Y H:i" }}</div>
+            <div><span class="text-gray-500">Ilifungwa:</span> {{ shift.closed_at|date:"d/m/Y H:i" }}</div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-6 space-y-3">
+        <div class="flex justify-between border-b pb-2">
+            <span>Pesa ya Kuanzia</span>
+            <strong>TZS {{ shift.opening_cash|floatformat:0 }}</strong>
+        </div>
+        <div class="flex justify-between border-b pb-2">
+            <span>Cash Iliyopokelewa</span>
+            <strong class="text-green-600">TZS {{ shift.cash_received|floatformat:0 }}</strong>
+        </div>
+        <div class="flex justify-between border-b pb-2 font-semibold">
+            <span>Inayotarajiwa</span>
+            <span>TZS {{ shift.expected_cash|floatformat:0 }}</span>
+        </div>
+        <div class="flex justify-between border-b pb-2">
+            <span>Uliyohesabu</span>
+            <strong>TZS {{ shift.closing_cash_declared|floatformat:0 }}</strong>
+        </div>
+        <div class="flex justify-between pt-2 text-lg font-bold">
+            <span>Variance</span>
+            <span class="{% if shift.variance < 0 %}text-red-600{% elif shift.variance > 0 %}text-orange{% else %}text-green-600{% endif %}">
+                TZS {{ shift.variance|floatformat:0 }}
+            </span>
+        </div>
+        {% if shift.variance != 0 %}
+        <p class="text-sm text-{% if shift.variance < 0 %}red{% else %}yellow{% endif %}-700 bg-{% if shift.variance < 0 %}red{% else %}yellow{% endif %}-50 p-3 rounded">
+            {% if shift.variance < 0 %}&#9888;&#65039; Pesa imepungua.{% else %}&#128161; Pesa imezidi.{% endif %}
+            Wasiliana na meneja kwa maelezo.
+        </p>
+        {% else %}
+        <p class="text-sm text-green-700 bg-green-50 p-3 rounded">&#9989; Pesa inalingana kikamilifu.</p>
+        {% endif %}
+    </div>
+
+    {% if shift.notes %}
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <p class="text-xs text-gray-500 mb-2">Maelezo</p>
+        <p class="text-sm">{{ shift.notes }}</p>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'my_shift' %}" class="inline-block px-6 py-2.5 bg-gray-200 rounded-lg">&#8592; Rudi</a>
+</div>
+{% endblock %}

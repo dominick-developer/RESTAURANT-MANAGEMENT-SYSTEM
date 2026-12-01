@@ -1,401 +1,401 @@
-{% extends "base.html" %}
-{% block title %}KDS – {{ restaurant.name }}{% endblock %}
-{% block body %}
-
-<!-- &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;
-     KDS SMARTPHONE REAL-TIME INTERFACE
-     Spec &#167;2, &#167;7, &#167;8: Auto-refresh, sound alerts, touch-friendly
-     &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552; -->
-<div id="kds-app" class="min-h-screen bg-gray-100">
-
-    <!-- Top bar -->
-    <div class="brand-navy text-white sticky top-0 z-20 shadow-lg">
-        <div class="px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl">&#128104;&#8205;&#127859;</div>
-                <div>
-                    <p class="font-bold text-base leading-tight">Kitchen Display</p>
-                    <p class="text-xs text-white/70">{{ restaurant.name }}</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <!-- Connection status -->
-                <div id="conn-status" class="flex items-center gap-1.5 bg-green-500/20 px-3 py-1.5 rounded-full text-xs font-bold">
-                    <span id="conn-dot" class="w-2 h-2 bg-green-400 rounded-full"></span>
-                    <span id="conn-text">Live</span>
-                </div>
-                <!-- Sound toggle -->
-                <button id="sound-toggle" onclick="toggleSound()" title="Sound on/off"
-                        class="w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg">
-                    &#128266;
-                </button>
-                <!-- Dark mode toggle -->
-                <button id="dark-toggle" onclick="toggleDarkMode()" title="Dark mode"
-                        class="w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg">
-                    &#127769;
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Status tabs -->
-    <div class="bg-white border-b sticky top-[64px] z-10">
-        <div class="flex px-2 py-2 gap-1 overflow-x-auto">
-            <button onclick="filterStatus('all')" data-filter="all"
-                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white">
-                Zote (<span id="count-all">0</span>)
-            </button>
-            <button onclick="filterStatus('SUBMITTED')" data-filter="SUBMITTED"
-                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
-                &#127381; Mpya (<span id="count-SUBMITTED">0</span>)
-            </button>
-            <button onclick="filterStatus('ACCEPTED')" data-filter="ACCEPTED"
-                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
-                &#10003; Kubali (<span id="count-ACCEPTED">0</span>)
-            </button>
-            <button onclick="filterStatus('PREPARING')" data-filter="PREPARING"
-                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
-                &#128293; Inapika (<span id="count-PREPARING">0</span>)
-            </button>
-            <button onclick="filterStatus('READY')" data-filter="READY"
-                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
-                &#9989; Tayari (<span id="count-READY">0</span>)
-            </button>
-        </div>
-    </div>
-
-    <!-- Orders grid -->
-    <div id="orders-container" class="p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        <div class="col-span-full text-center py-16 text-gray-400">
-            <p class="text-5xl mb-3">&#9203;</p>
-            <p class="font-semibold">Inatafuta orders...</p>
-        </div>
-    </div>
-
-</div>
-
-<!-- &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;
-     JAVASCRIPT: Real-time polling + Sound + Touch-friendly
-     &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552; -->
-<script>
-const CONFIG = {
-    pollInterval: 4000,
-    apiUrl: "{% url 'api_kds_orders' %}",
-    advanceUrl: "{% url 'api_order_advance' '00000000-0000-0000-0000-000000000000' %}",
-    soundEnabled: localStorage.getItem('kds_sound') !== 'off',
-    currentFilter: 'all',
-    seenOrderIds: new Set(JSON.parse(localStorage.getItem('kds_seen_orders') || '[]')),
-    lastPollAt: null,
-    connectionStatus: 'live',
-};
-
-// \u2500\u2500\u2500 Sound beep (Web Audio API) \u2500\u2500\u2500
-function playAlert() {
-    if (!CONFIG.soundEnabled) return;
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [0, 0.28, 0.56].forEach(offset => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.frequency.value = 880;
-            osc.type = 'sine';
-            gain.gain.setValueAtTime(0, ctx.currentTime + offset);
-            gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + offset + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.22);
-            osc.start(ctx.currentTime + offset);
-            osc.stop(ctx.currentTime + offset + 0.25);
-        });
-    } catch (e) {
-        console.warn('Sound failed:', e);
-    }
-}
-
-function toggleSound() {
-    CONFIG.soundEnabled = !CONFIG.soundEnabled;
-    localStorage.setItem('kds_sound', CONFIG.soundEnabled ? 'on' : 'off');
-    document.getElementById('sound-toggle').textContent = CONFIG.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
-    if (CONFIG.soundEnabled) playAlert();
-}
-
-function toggleDarkMode() {
-    document.body.classList.toggle('dark-mode');
-    localStorage.setItem('kds_dark', document.body.classList.contains('dark-mode') ? 'on' : 'off');
-    document.getElementById('dark-toggle').textContent = document.body.classList.contains('dark-mode') ? '\u2600\uFE0F' : '\uD83C\uDF19';
-}
-
-// \u2500\u2500\u2500 Fetch orders \u2500\u2500\u2500
-async function pollOrders() {
-    try {
-        const res = await fetch(CONFIG.apiUrl, { credentials: 'same-origin' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        setConnectionStatus('live');
-        CONFIG.lastPollAt = new Date();
-
-        renderOrders(data.orders);
-    } catch (e) {
-        console.warn('Poll failed:', e);
-        setConnectionStatus('offline');
-    }
-}
-
-// \u2500\u2500\u2500 Connection indicator \u2500\u2500\u2500
-function setConnectionStatus(status) {
-    CONFIG.connectionStatus = status;
-    const dot = document.getElementById('conn-dot');
-    const text = document.getElementById('conn-text');
-    const container = document.getElementById('conn-status');
-
-    if (status === 'live') {
-        dot.className = 'w-2 h-2 bg-green-400 rounded-full animate-pulse';
-        text.textContent = 'Live';
-        container.className = 'flex items-center gap-1.5 bg-green-500/20 px-3 py-1.5 rounded-full text-xs font-bold';
-    } else {
-        dot.className = 'w-2 h-2 bg-red-500 rounded-full';
-        text.textContent = 'Offline';
-        container.className = 'flex items-center gap-1.5 bg-red-500/30 px-3 py-1.5 rounded-full text-xs font-bold';
-    }
-}
-
-// \u2500\u2500\u2500 Render orders grid \u2500\u2500\u2500
-function renderOrders(orders) {
-    // Filter by tab
-    let filtered = orders;
-    if (CONFIG.currentFilter !== 'all') {
-        filtered = orders.filter(o => o.status === CONFIG.currentFilter);
-    }
-
-    // Update counts
-    document.getElementById('count-all').textContent = orders.length;
-    ['SUBMITTED', 'ACCEPTED', 'PREPARING', 'READY'].forEach(s => {
-        document.getElementById('count-' + s).textContent = orders.filter(o => o.status === s).length;
-    });
-
-    const container = document.getElementById('orders-container');
-
-    if (filtered.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center py-16 text-gray-400">
-                <p class="text-5xl mb-3">\u2705</p>
-                <p class="font-semibold">Hakuna orders kwa sasa</p>
-                <p class="text-sm mt-1">Oda mpya zitaonekana hapa moja kwa moja</p>
-            </div>`;
-        return;
-    }
-
-    // Detect new orders (play sound + highlight)
-    const newOrderIds = [];
-    filtered.forEach(o => {
-        if (!CONFIG.seenOrderIds.has(o.id)) {
-            newOrderIds.push(o.id);
-            CONFIG.seenOrderIds.add(o.id);
-        }
-    });
-    localStorage.setItem('kds_seen_orders', JSON.stringify([...CONFIG.seenOrderIds].slice(-200)));
-
-    if (newOrderIds.length > 0 && !CONFIG.initialLoad) {
-        playAlert();
-    }
-    CONFIG.initialLoad = false;
-
-    // Sort: SUBMITTED first, then by created_at
-    filtered.sort((a, b) => {
-        const priority = { SUBMITTED: 0, ACCEPTED: 1, PREPARING: 2, READY: 3 };
-        if (priority[a.status] !== priority[b.status]) return priority[a.status] - priority[b.status];
-        return new Date(a.created_at) - new Date(b.created_at);
-    });
-
-    // Build HTML
-    container.innerHTML = filtered.map(o => renderOrderCard(o, newOrderIds.includes(o.id))).join('');
-}
-
-function renderOrderCard(order, isNew) {
-    const statusColors = {
-        SUBMITTED: { bg: 'border-blue-500', badge: 'bg-blue-100 text-blue-700', label: '\uD83C\uDD95 Mpya' },
-        ACCEPTED: { bg: 'border-indigo-500', badge: 'bg-indigo-100 text-indigo-700', label: '\u2713 Imekubaliwa' },
-        PREPARING: { bg: 'border-yellow-500', badge: 'bg-yellow-100 text-yellow-700', label: '\uD83D\uDD25 Inapika' },
-        READY: { bg: 'border-green-500', badge: 'bg-green-100 text-green-700', label: '\u2705 Tayari' },
-    };
-    const style = statusColors[order.status] || statusColors.SUBMITTED;
-
-    // Time urgency
-    const elapsed = order.elapsed_minutes;
-    const timeColor = elapsed > 30 ? 'text-red-600 font-bold' : elapsed > 15 ? 'text-orange-600 font-bold' : 'text-gray-500';
-
-    // Items
-    const itemsHtml = order.items.map(it => `
-        <div class="flex justify-between text-sm py-1 border-b border-gray-100 last:border-0">
-            <div class="flex-1 min-w-0">
-                <span class="font-bold">${it.quantity}\u00D7</span>
-                <span class="ml-1">${escapeHtml(it.name)}</span>
-                ${it.notes ? `<div class="text-xs text-orange-600 mt-1 ml-4">\uD83D\uDCDD ${escapeHtml(it.notes)}</div>` : ''}
-            </div>
-        </div>
-    `).join('');
-
-    // Action button
-    const actions = {
-        SUBMITTED: { label: '\u2713 Kubali', color: 'bg-blue-600 hover:bg-blue-700' },
-        ACCEPTED: { label: '\uD83D\uDD25 Anza Kupika', color: 'bg-yellow-600 hover:bg-yellow-700' },
-        PREPARING: { label: '\u2705 Tayari', color: 'bg-green-600 hover:bg-green-700' },
-        READY: { label: '\uD83C\uDF7D\uFE0F Imetolewa', color: 'bg-teal-600 hover:bg-teal-700' },
-    };
-    const action = actions[order.status] || actions.SUBMITTED;
-
-    return `
-        <div class="bg-white rounded-xl shadow border-l-4 ${style.bg} overflow-hidden transition-all ${isNew ? 'ring-4 ring-orange-300 animate-pulse-once' : ''}"
-             id="order-${order.id}">
-            <div class="p-4">
-                <!-- Header -->
-                <div class="flex justify-between items-start mb-3">
-                    <div>
-                        <p class="font-mono text-xs text-gray-500">${order.order_number}</p>
-                        <p class="font-extrabold text-2xl text-gray-900">${escapeHtml(order.table)}</p>
-                    </div>
-                    <div class="text-right">
-                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${style.badge}">
-                            ${style.label}
-                        </span>
-                        <p class="text-xs ${timeColor} mt-1">\u23F1\uFE0F ${elapsed} min</p>
-                        <p class="text-xs text-gray-400">${order.created_at_short}</p>
-                    </div>
-                </div>
-
-                <!-- Items -->
-                <div class="mb-3">
-                    ${itemsHtml}
-                </div>
-
-                <!-- Action -->
-                <button onclick="advanceOrder('${order.id}', this)"
-                        class="w-full ${action.color} text-white py-4 rounded-xl font-extrabold text-lg transition touch-manipulation active:scale-95">
-                    ${action.label}
-                </button>
-            </div>
-        </div>
-    `;
-}
-
-// \u2500\u2500\u2500 Advance order \u2500\u2500\u2500
-async function advanceOrder(orderId, btn) {
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '\u23F3 Inasindika...';
-
-    try {
-        const url = CONFIG.advanceUrl.replace('00000000-0000-0000-0000-000000000000', orderId);
-        const res = await fetch(url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'X-CSRFToken': getCookie('csrftoken'),
-                'Content-Type': 'application/json',
-            },
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-            // Immediate refresh
-            pollOrders();
-        } else {
-            alert('Kosa: ' + (data.error || 'Imeshindwa'));
-            btn.disabled = false;
-            btn.textContent = originalText;
-        }
-    } catch (e) {
-        alert('Mtandao umekatika. Jaribu tena.');
-        btn.disabled = false;
-        btn.textContent = originalText;
-    }
-}
-
-// \u2500\u2500\u2500 Filter tabs \u2500\u2500\u2500
-function filterStatus(status) {
-    CONFIG.currentFilter = status;
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.filter === status) {
-            btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white';
-        } else {
-            btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700';
-        }
-    });
-    // Re-render with current data
-    if (window._lastOrders) renderOrders(window._lastOrders);
-}
-
-// \u2500\u2500\u2500 Helpers \u2500\u2500\u2500
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(';').shift();
-    return '';
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-// \u2500\u2500\u2500 Init \u2500\u2500\u2500
-document.addEventListener('DOMContentLoaded', () => {
-    // Restore settings
-    document.getElementById('sound-toggle').textContent = CONFIG.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
-    if (localStorage.getItem('kds_dark') === 'on') {
-        document.body.classList.add('dark-mode');
-        document.getElementById('dark-toggle').textContent = '\u2600\uFE0F';
-    }
-
-    // Wrap renderOrders kuhifadhi last data kwa filter
-    const originalRender = renderOrders;
-    window.renderOrders = function(orders) {
-        window._lastOrders = orders;
-        originalRender(orders);
-    };
-    renderOrders = window.renderOrders;
-
-    // Initial fetch
-    pollOrders();
-
-    // Poll loop
-    setInterval(pollOrders, CONFIG.pollInterval);
-
-    // Prevent screen sleep (best-effort)
-    if ('wakeLock' in navigator) {
-        navigator.wakeLock.request('screen').catch(() => {});
-    }
-});
-</script>
-
-<style>
-    @keyframes pulse-once {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.85; }
-    }
-    .animate-pulse-once {
-        animation: pulse-once 1.5s ease-in-out 2;
-    }
-    body.dark-mode {
-        background: #111827 !important;
-    }
-    body.dark-mode .bg-white {
-        background: #1F2937 !important;
-        color: #F9FAFB;
-    }
-    body.dark-mode .text-gray-900,
-    body.dark-mode .text-gray-700,
-    body.dark-mode .text-gray-600 {
-        color: #E5E7EB !important;
-    }
-    body.dark-mode .bg-gray-100 {
-        background: #374151 !important;
-    }
-    .touch-manipulation {
-        touch-action: manipulation;
-    }
-</style>
-
+{% extends "base.html" %}
+{% block title %}KDS &#8211; {{ restaurant.name }}{% endblock %}
+{% block body %}
+
+<!-- &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;
+     KDS SMARTPHONE REAL-TIME INTERFACE
+     Spec &#167;2, &#167;7, &#167;8: Auto-refresh, sound alerts, touch-friendly
+     &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552; -->
+<div id="kds-app" class="min-h-screen bg-gray-100">
+
+    <!-- Top bar -->
+    <div class="brand-navy text-white sticky top-0 z-20 shadow-lg">
+        <div class="px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl">&#128104;&#8205;&#127859;</div>
+                <div>
+                    <p class="font-bold text-base leading-tight">Kitchen Display</p>
+                    <p class="text-xs text-white/70">{{ restaurant.name }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Connection status -->
+                <div id="conn-status" class="flex items-center gap-1.5 bg-green-500/20 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <span id="conn-dot" class="w-2 h-2 bg-green-400 rounded-full"></span>
+                    <span id="conn-text">Live</span>
+                </div>
+                <!-- Sound toggle -->
+                <button id="sound-toggle" onclick="toggleSound()" title="Sound on/off"
+                        class="w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg">
+                    &#128266;
+                </button>
+                <!-- Dark mode toggle -->
+                <button id="dark-toggle" onclick="toggleDarkMode()" title="Dark mode"
+                        class="w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg">
+                    &#127769;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status tabs -->
+    <div class="bg-white border-b sticky top-[64px] z-10">
+        <div class="flex px-2 py-2 gap-1 overflow-x-auto">
+            <button onclick="filterStatus('all')" data-filter="all"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white">
+                Zote (<span id="count-all">0</span>)
+            </button>
+            <button onclick="filterStatus('SUBMITTED')" data-filter="SUBMITTED"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#127381; Mpya (<span id="count-SUBMITTED">0</span>)
+            </button>
+            <button onclick="filterStatus('ACCEPTED')" data-filter="ACCEPTED"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#10003; Kubali (<span id="count-ACCEPTED">0</span>)
+            </button>
+            <button onclick="filterStatus('PREPARING')" data-filter="PREPARING"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#128293; Inapika (<span id="count-PREPARING">0</span>)
+            </button>
+            <button onclick="filterStatus('READY')" data-filter="READY"
+                    class="filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700">
+                &#9989; Tayari (<span id="count-READY">0</span>)
+            </button>
+        </div>
+    </div>
+
+    <!-- Orders grid -->
+    <div id="orders-container" class="p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div class="col-span-full text-center py-16 text-gray-400">
+            <p class="text-5xl mb-3">&#9203;</p>
+            <p class="font-semibold">Inatafuta orders...</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;
+     JAVASCRIPT: Real-time polling + Sound + Touch-friendly
+     &#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;&#9552; -->
+<script>
+const CONFIG = {
+    pollInterval: 4000,
+    apiUrl: "{% url 'api_kds_orders' %}",
+    advanceUrl: "{% url 'api_order_advance' '00000000-0000-0000-0000-000000000000' %}",
+    soundEnabled: localStorage.getItem('kds_sound') !== 'off',
+    currentFilter: 'all',
+    seenOrderIds: new Set(JSON.parse(localStorage.getItem('kds_seen_orders') || '[]')),
+    lastPollAt: null,
+    connectionStatus: 'live',
+};
+
+// \u2500\u2500\u2500 Sound beep (Web Audio API) \u2500\u2500\u2500
+function playAlert() {
+    if (!CONFIG.soundEnabled) return;
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.28, 0.56].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 880;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, ctx.currentTime + offset);
+            gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.22);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.25);
+        });
+    } catch (e) {
+        console.warn('Sound failed:', e);
+    }
+}
+
+function toggleSound() {
+    CONFIG.soundEnabled = !CONFIG.soundEnabled;
+    localStorage.setItem('kds_sound', CONFIG.soundEnabled ? 'on' : 'off');
+    document.getElementById('sound-toggle').textContent = CONFIG.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    if (CONFIG.soundEnabled) playAlert();
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('kds_dark', document.body.classList.contains('dark-mode') ? 'on' : 'off');
+    document.getElementById('dark-toggle').textContent = document.body.classList.contains('dark-mode') ? '\u2600\uFE0F' : '\uD83C\uDF19';
+}
+
+// \u2500\u2500\u2500 Fetch orders \u2500\u2500\u2500
+async function pollOrders() {
+    try {
+        const res = await fetch(CONFIG.apiUrl, { credentials: 'same-origin' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        setConnectionStatus('live');
+        CONFIG.lastPollAt = new Date();
+
+        renderOrders(data.orders);
+    } catch (e) {
+        console.warn('Poll failed:', e);
+        setConnectionStatus('offline');
+    }
+}
+
+// \u2500\u2500\u2500 Connection indicator \u2500\u2500\u2500
+function setConnectionStatus(status) {
+    CONFIG.connectionStatus = status;
+    const dot = document.getElementById('conn-dot');
+    const text = document.getElementById('conn-text');
+    const container = document.getElementById('conn-status');
+
+    if (status === 'live') {
+        dot.className = 'w-2 h-2 bg-green-400 rounded-full animate-pulse';
+        text.textContent = 'Live';
+        container.className = 'flex items-center gap-1.5 bg-green-500/20 px-3 py-1.5 rounded-full text-xs font-bold';
+    } else {
+        dot.className = 'w-2 h-2 bg-red-500 rounded-full';
+        text.textContent = 'Offline';
+        container.className = 'flex items-center gap-1.5 bg-red-500/30 px-3 py-1.5 rounded-full text-xs font-bold';
+    }
+}
+
+// \u2500\u2500\u2500 Render orders grid \u2500\u2500\u2500
+function renderOrders(orders) {
+    // Filter by tab
+    let filtered = orders;
+    if (CONFIG.currentFilter !== 'all') {
+        filtered = orders.filter(o => o.status === CONFIG.currentFilter);
+    }
+
+    // Update counts
+    document.getElementById('count-all').textContent = orders.length;
+    ['SUBMITTED', 'ACCEPTED', 'PREPARING', 'READY'].forEach(s => {
+        document.getElementById('count-' + s).textContent = orders.filter(o => o.status === s).length;
+    });
+
+    const container = document.getElementById('orders-container');
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-16 text-gray-400">
+                <p class="text-5xl mb-3">\u2705</p>
+                <p class="font-semibold">Hakuna orders kwa sasa</p>
+                <p class="text-sm mt-1">Oda mpya zitaonekana hapa moja kwa moja</p>
+            </div>`;
+        return;
+    }
+
+    // Detect new orders (play sound + highlight)
+    const newOrderIds = [];
+    filtered.forEach(o => {
+        if (!CONFIG.seenOrderIds.has(o.id)) {
+            newOrderIds.push(o.id);
+            CONFIG.seenOrderIds.add(o.id);
+        }
+    });
+    localStorage.setItem('kds_seen_orders', JSON.stringify([...CONFIG.seenOrderIds].slice(-200)));
+
+    if (newOrderIds.length > 0 && !CONFIG.initialLoad) {
+        playAlert();
+    }
+    CONFIG.initialLoad = false;
+
+    // Sort: SUBMITTED first, then by created_at
+    filtered.sort((a, b) => {
+        const priority = { SUBMITTED: 0, ACCEPTED: 1, PREPARING: 2, READY: 3 };
+        if (priority[a.status] !== priority[b.status]) return priority[a.status] - priority[b.status];
+        return new Date(a.created_at) - new Date(b.created_at);
+    });
+
+    // Build HTML
+    container.innerHTML = filtered.map(o => renderOrderCard(o, newOrderIds.includes(o.id))).join('');
+}
+
+function renderOrderCard(order, isNew) {
+    const statusColors = {
+        SUBMITTED: { bg: 'border-blue-500', badge: 'bg-blue-100 text-blue-700', label: '\uD83C\uDD95 Mpya' },
+        ACCEPTED: { bg: 'border-indigo-500', badge: 'bg-indigo-100 text-indigo-700', label: '\u2713 Imekubaliwa' },
+        PREPARING: { bg: 'border-yellow-500', badge: 'bg-yellow-100 text-yellow-700', label: '\uD83D\uDD25 Inapika' },
+        READY: { bg: 'border-green-500', badge: 'bg-green-100 text-green-700', label: '\u2705 Tayari' },
+    };
+    const style = statusColors[order.status] || statusColors.SUBMITTED;
+
+    // Time urgency
+    const elapsed = order.elapsed_minutes;
+    const timeColor = elapsed > 30 ? 'text-red-600 font-bold' : elapsed > 15 ? 'text-orange-600 font-bold' : 'text-gray-500';
+
+    // Items
+    const itemsHtml = order.items.map(it => `
+        <div class="flex justify-between text-sm py-1 border-b border-gray-100 last:border-0">
+            <div class="flex-1 min-w-0">
+                <span class="font-bold">${it.quantity}\u00D7</span>
+                <span class="ml-1">${escapeHtml(it.name)}</span>
+                ${it.notes ? `<div class="text-xs text-orange-600 mt-1 ml-4">\uD83D\uDCDD ${escapeHtml(it.notes)}</div>` : ''}
+            </div>
+        </div>
+    `).join('');
+
+    // Action button
+    const actions = {
+        SUBMITTED: { label: '\u2713 Kubali', color: 'bg-blue-600 hover:bg-blue-700' },
+        ACCEPTED: { label: '\uD83D\uDD25 Anza Kupika', color: 'bg-yellow-600 hover:bg-yellow-700' },
+        PREPARING: { label: '\u2705 Tayari', color: 'bg-green-600 hover:bg-green-700' },
+        READY: { label: '\uD83C\uDF7D\uFE0F Imetolewa', color: 'bg-teal-600 hover:bg-teal-700' },
+    };
+    const action = actions[order.status] || actions.SUBMITTED;
+
+    return `
+        <div class="bg-white rounded-xl shadow border-l-4 ${style.bg} overflow-hidden transition-all ${isNew ? 'ring-4 ring-orange-300 animate-pulse-once' : ''}"
+             id="order-${order.id}">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-mono text-xs text-gray-500">${order.order_number}</p>
+                        <p class="font-extrabold text-2xl text-gray-900">${escapeHtml(order.table)}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${style.badge}">
+                            ${style.label}
+                        </span>
+                        <p class="text-xs ${timeColor} mt-1">\u23F1\uFE0F ${elapsed} min</p>
+                        <p class="text-xs text-gray-400">${order.created_at_short}</p>
+                    </div>
+                </div>
+
+                <!-- Items -->
+                <div class="mb-3">
+                    ${itemsHtml}
+                </div>
+
+                <!-- Action -->
+                <button onclick="advanceOrder('${order.id}', this)"
+                        class="w-full ${action.color} text-white py-4 rounded-xl font-extrabold text-lg transition touch-manipulation active:scale-95">
+                    ${action.label}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+// \u2500\u2500\u2500 Advance order \u2500\u2500\u2500
+async function advanceOrder(orderId, btn) {
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '\u23F3 Inasindika...';
+
+    try {
+        const url = CONFIG.advanceUrl.replace('00000000-0000-0000-0000-000000000000', orderId);
+        const res = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            // Immediate refresh
+            pollOrders();
+        } else {
+            alert('Kosa: ' + (data.error || 'Imeshindwa'));
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    } catch (e) {
+        alert('Mtandao umekatika. Jaribu tena.');
+        btn.disabled = false;
+        btn.textContent = originalText;
+    }
+}
+
+// \u2500\u2500\u2500 Filter tabs \u2500\u2500\u2500
+function filterStatus(status) {
+    CONFIG.currentFilter = status;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === status) {
+            btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white';
+        } else {
+            btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-lg text-sm font-bold bg-gray-100 text-gray-700';
+        }
+    });
+    // Re-render with current data
+    if (window._lastOrders) renderOrders(window._lastOrders);
+}
+
+// \u2500\u2500\u2500 Helpers \u2500\u2500\u2500
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// \u2500\u2500\u2500 Init \u2500\u2500\u2500
+document.addEventListener('DOMContentLoaded', () => {
+    // Restore settings
+    document.getElementById('sound-toggle').textContent = CONFIG.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    if (localStorage.getItem('kds_dark') === 'on') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('dark-toggle').textContent = '\u2600\uFE0F';
+    }
+
+    // Wrap renderOrders kuhifadhi last data kwa filter
+    const originalRender = renderOrders;
+    window.renderOrders = function(orders) {
+        window._lastOrders = orders;
+        originalRender(orders);
+    };
+    renderOrders = window.renderOrders;
+
+    // Initial fetch
+    pollOrders();
+
+    // Poll loop
+    setInterval(pollOrders, CONFIG.pollInterval);
+
+    // Prevent screen sleep (best-effort)
+    if ('wakeLock' in navigator) {
+        navigator.wakeLock.request('screen').catch(() => {});
+    }
+});
+</script>
+
+<style>
+    @keyframes pulse-once {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.85; }
+    }
+    .animate-pulse-once {
+        animation: pulse-once 1.5s ease-in-out 2;
+    }
+    body.dark-mode {
+        background: #111827 !important;
+    }
+    body.dark-mode .bg-white {
+        background: #1F2937 !important;
+        color: #F9FAFB;
+    }
+    body.dark-mode .text-gray-900,
+    body.dark-mode .text-gray-700,
+    body.dark-mode .text-gray-600 {
+        color: #E5E7EB !important;
+    }
+    body.dark-mode .bg-gray-100 {
+        background: #374151 !important;
+    }
+    .touch-manipulation {
+        touch-action: manipulation;
+    }
+</style>
+
 {% endblock %}

@@ -1,0 +1,77 @@
+<aside class="w-64 bg-white border-r border-gray-200 min-h-screen flex flex-col flex-shrink-0">
+
+    <!-- Brand -->
+    <div class="px-5 py-5 border-b border-gray-100">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#142B45] to-[#1e3a5f] flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+                M
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-extrabold text-gray-900 leading-tight">MDS Platform</p>
+                <p class="text-xs text-gray-500 font-medium">Super Admin</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Badge -->
+    <div class="px-4 py-3">
+        <div class="bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">
+            <p class="text-xs font-bold text-orange-700">&#128273; Platform Administrator</p>
+            <p class="text-xs text-orange-600 mt-0.5">Una control mfumo mzima</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto py-2 px-2">
+
+        <p class="px-3 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider">Usimamizi wa Platform</p>
+
+        <a href="{% url 'platform_dashboard' %}"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-0.5 transition
+           {% if request.path == '/platform/' %}bg-orange-50 text-orange-700 border-l-4 border-orange-500 pl-2{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+            <span class="text-base">&#128202;</span><span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'platform_restaurants' %}"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-0.5 transition
+           {% if '/platform/restaurants' in request.path %}bg-orange-50 text-orange-700 border-l-4 border-orange-500 pl-2{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+            <span class="text-base">&#127978;</span><span>Restaurants</span>
+        </a>
+
+        <a href="{% url 'platform_users' %}"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-0.5 transition
+           {% if request.path == '/platform/users/' %}bg-orange-50 text-orange-700 border-l-4 border-orange-500 pl-2{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+            <span class="text-base">&#128101;</span><span>Users</span>
+        </a>
+
+        <a href="{% url 'platform_audit' %}"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold mb-0.5 transition
+           {% if request.path == '/platform/audit/' %}bg-orange-50 text-orange-700 border-l-4 border-orange-500 pl-2{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+            <span class="text-base">&#128203;</span><span>Audit Log</span>
+        </a>
+
+        <p class="px-3 py-2 mt-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Zana za Ndani</p>
+
+        <a href="/admin/"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 transition mb-0.5">
+            <span class="text-base">&#128295;</span><span>Django Admin</span>
+        </a>
+
+    </nav>
+
+    <!-- Footer -->
+    <div class="border-t border-gray-100 p-3">
+        <div class="flex items-center gap-2 px-2 py-2 mb-1">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#142B45] to-[#1e3a5f] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                {{ request.user.full_name|first|upper }}
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-gray-900 truncate">{{ request.user.full_name }}</p>
+                <p class="text-xs text-gray-500 truncate">{{ request.user.email }}</p>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 transition">
+            <span>&#128682;</span><span>Toka</span>
+        </a>
+    </div>
+</aside>

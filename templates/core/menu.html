@@ -1,133 +1,133 @@
-{% extends "admin_base.html" %}
-{% block title %}Menyu{% endblock %}
-{% block page_title %}{% endblock %}
-{% block content %}
-
-<!-- Header -->
-<div class="flex justify-between items-start flex-wrap gap-4 mb-6">
-    <div>
-        <h1 class="text-3xl font-extrabold text-gray-900">&#127828; Menyu ya Chakula</h1>
-        <p class="text-gray-500 mt-1 text-base">{{ restaurant.name }} &#183; Bidhaa {{ categories|length }} makundi</p>
-    </div>
-    <div class="flex gap-2 flex-wrap">
-        <a href="{% url 'menu_category_create' %}"
-           class="bg-white border-2 border-gray-200 hover:border-orange-400 hover:text-orange-600 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold transition">
-            + Kundi Jipya
-        </a>
-        <a href="{% url 'menu_item_create' %}"
-           class="bg-[#F47721] hover:opacity-90 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition">
-            + Bidhaa Mpya
-        </a>
-    </div>
-</div>
-
-<!-- Categories + Items -->
-{% for cat in categories %}
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-5">
-
-    <!-- Category header -->
-    <div class="px-6 py-4 bg-gray-50 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
-        <div class="flex items-center gap-3">
-            <h2 class="text-lg font-extrabold text-gray-900">{{ cat.name_en }}</h2>
-            {% if cat.name_sw %}<span class="text-sm text-gray-500">/ {{ cat.name_sw }}</span>{% endif %}
-            <span class="px-2.5 py-1 bg-orange-100 text-orange-700 text-xs font-bold rounded-full">{{ cat.items.all|length }} bidhaa</span>
-        </div>
-        <div class="flex gap-2">
-            <a href="{% url 'menu_category_edit' cat.id %}" class="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-lg transition">
-                &#9999;&#65039; Badili Kundi
-            </a>
-            <form method="post" action="{% url 'menu_category_delete' cat.id %}" 
-                  onsubmit="return confirm('Futa kundi la {{ cat.name_en }}? Bidhaa zote lazima zihamishwe au zifutwe kwanza.');"
-                  class="inline">
-                {% csrf_token %}
-                <button type="submit" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-lg transition">
-                    &#128465;&#65039; Futa
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Items grid -->
-    {% if cat.items.all %}
-    <div class="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {% for item in cat.items.all %}
-        <div class="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition">
-
-            <!-- Image -->
-            {% if item.image %}
-            <div class="aspect-video bg-gray-100 overflow-hidden">
-                {% if item.image %}
-    <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="w-full h-full object-cover">
-{% else %}
-    <div class="menu-img-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:8px;">🍽️</div>
-{% endif %}
-            </div>
-            {% else %}
-            <div class="aspect-video bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-6xl">
-                &#127869;&#65039;
-            </div>
-            {% endif %}
-
-            <!-- Info -->
-            <div class="p-4">
-                <div class="flex justify-between items-start mb-2">
-                    <div class="flex-1 min-w-0">
-                        <p class="font-extrabold text-base text-gray-900 truncate">{{ item.name_en }}</p>
-                        {% if item.name_sw %}<p class="text-xs text-gray-500 truncate">{{ item.name_sw }}</p>{% endif %}
-                    </div>
-                    {% if not item.active %}
-                    <span class="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-bold rounded">Inactive</span>
-                    {% elif item.availability != "AVAILABLE" %}
-                    <span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs font-bold rounded">{{ item.get_availability_display }}</span>
-                    {% else %}
-                    <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded">&#10003;</span>
-                    {% endif %}
-                </div>
-
-                {% if item.description_en %}
-                <p class="text-xs text-gray-600 line-clamp-2 mb-3">{{ item.description_en }}</p>
-                {% endif %}
-
-                <div class="flex justify-between items-center pt-3 border-t border-gray-100">
-                    <p class="font-extrabold text-lg text-orange-600">TZS {{ item.price|floatformat:0 }}</p>
-                    <div class="flex gap-1">
-                        <a href="{% url 'menu_item_edit' item.id %}" 
-                           class="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-bold rounded-lg transition">
-                            &#9999;&#65039;
-                        </a>
-                        <form method="post" action="{% url 'menu_item_toggle' item.id %}" class="inline">
-                            {% csrf_token %}
-                            <button type="submit" 
-                                    class="px-3 py-1.5 {% if item.active %}bg-red-100 hover:bg-red-200 text-red-700{% else %}bg-green-100 hover:bg-green-200 text-green-700{% endif %} text-xs font-bold rounded-lg transition">
-                                {% if item.active %}&#128683;{% else %}&#10003;{% endif %}
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="p-8 text-center text-gray-400">
-        <p class="text-sm mb-3">Hakuna bidhaa kwenye kundi hili bado.</p>
-        <a href="{% url 'menu_item_create' %}" class="inline-block bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-2 rounded-lg text-sm font-bold">
-            + Ongeza Bidhaa ya Kwanza
-        </a>
-    </div>
-    {% endif %}
-
-</div>
-{% empty %}
-<!-- Empty state -->
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-16 text-center">
-    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-orange-100 flex items-center justify-center text-4xl">&#127828;</div>
-    <h2 class="text-xl font-extrabold text-gray-900 mb-2">Hakuna kundi la menyu bado</h2>
-    <p class="text-gray-500 mb-6 max-w-md mx-auto">Anza kwa kuunda kundi la kwanza, kisha ongeza bidhaa zake.</p>
-    <a href="{% url 'menu_category_create' %}" class="inline-block bg-[#F47721] hover:opacity-90 text-white px-6 py-3 rounded-xl font-bold">
-        + Unda Kundi la Kwanza
-    </a>
-</div>
-{% endfor %}
-
+{% extends "admin_base.html" %}
+{% block title %}Menyu{% endblock %}
+{% block page_title %}{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="flex justify-between items-start flex-wrap gap-4 mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-gray-900">&#127828; Menyu ya Chakula</h1>
+        <p class="text-gray-500 mt-1 text-base">{{ restaurant.name }} &#183; Bidhaa {{ categories|length }} makundi</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+        <a href="{% url 'menu_category_create' %}"
+           class="bg-white border-2 border-gray-200 hover:border-orange-400 hover:text-orange-600 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold transition">
+            + Kundi Jipya
+        </a>
+        <a href="{% url 'menu_item_create' %}"
+           class="bg-[#F47721] hover:opacity-90 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition">
+            + Bidhaa Mpya
+        </a>
+    </div>
+</div>
+
+<!-- Categories + Items -->
+{% for cat in categories %}
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-5">
+
+    <!-- Category header -->
+    <div class="px-6 py-4 bg-gray-50 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+            <h2 class="text-lg font-extrabold text-gray-900">{{ cat.name_en }}</h2>
+            {% if cat.name_sw %}<span class="text-sm text-gray-500">/ {{ cat.name_sw }}</span>{% endif %}
+            <span class="px-2.5 py-1 bg-orange-100 text-orange-700 text-xs font-bold rounded-full">{{ cat.items.all|length }} bidhaa</span>
+        </div>
+        <div class="flex gap-2">
+            <a href="{% url 'menu_category_edit' cat.id %}" class="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-lg transition">
+                &#9999;&#65039; Badili Kundi
+            </a>
+            <form method="post" action="{% url 'menu_category_delete' cat.id %}" 
+                  onsubmit="return confirm('Futa kundi la {{ cat.name_en }}? Bidhaa zote lazima zihamishwe au zifutwe kwanza.');"
+                  class="inline">
+                {% csrf_token %}
+                <button type="submit" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-lg transition">
+                    &#128465;&#65039; Futa
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Items grid -->
+    {% if cat.items.all %}
+    <div class="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {% for item in cat.items.all %}
+        <div class="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition">
+
+            <!-- Image -->
+            {% if item.image %}
+            <div class="aspect-video bg-gray-100 overflow-hidden">
+                {% if item.image %}
+    <img src="{{ item.image.url }}" alt="{{ item.name_en }}" class="w-full h-full object-cover">
+{% else %}
+    <div class="menu-img-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:8px;">&#127869;&#65039;</div>
+{% endif %}
+            </div>
+            {% else %}
+            <div class="aspect-video bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-6xl">
+                &#127869;&#65039;
+            </div>
+            {% endif %}
+
+            <!-- Info -->
+            <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-extrabold text-base text-gray-900 truncate">{{ item.name_en }}</p>
+                        {% if item.name_sw %}<p class="text-xs text-gray-500 truncate">{{ item.name_sw }}</p>{% endif %}
+                    </div>
+                    {% if not item.active %}
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-bold rounded">Inactive</span>
+                    {% elif item.availability != "AVAILABLE" %}
+                    <span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs font-bold rounded">{{ item.get_availability_display }}</span>
+                    {% else %}
+                    <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded">&#10003;</span>
+                    {% endif %}
+                </div>
+
+                {% if item.description_en %}
+                <p class="text-xs text-gray-600 line-clamp-2 mb-3">{{ item.description_en }}</p>
+                {% endif %}
+
+                <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+                    <p class="font-extrabold text-lg text-orange-600">TZS {{ item.price|floatformat:0 }}</p>
+                    <div class="flex gap-1">
+                        <a href="{% url 'menu_item_edit' item.id %}" 
+                           class="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-bold rounded-lg transition">
+                            &#9999;&#65039;
+                        </a>
+                        <form method="post" action="{% url 'menu_item_toggle' item.id %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" 
+                                    class="px-3 py-1.5 {% if item.active %}bg-red-100 hover:bg-red-200 text-red-700{% else %}bg-green-100 hover:bg-green-200 text-green-700{% endif %} text-xs font-bold rounded-lg transition">
+                                {% if item.active %}&#128683;{% else %}&#10003;{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-gray-400">
+        <p class="text-sm mb-3">Hakuna bidhaa kwenye kundi hili bado.</p>
+        <a href="{% url 'menu_item_create' %}" class="inline-block bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-2 rounded-lg text-sm font-bold">
+            + Ongeza Bidhaa ya Kwanza
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% empty %}
+<!-- Empty state -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-16 text-center">
+    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-orange-100 flex items-center justify-center text-4xl">&#127828;</div>
+    <h2 class="text-xl font-extrabold text-gray-900 mb-2">Hakuna kundi la menyu bado</h2>
+    <p class="text-gray-500 mb-6 max-w-md mx-auto">Anza kwa kuunda kundi la kwanza, kisha ongeza bidhaa zake.</p>
+    <a href="{% url 'menu_category_create' %}" class="inline-block bg-[#F47721] hover:opacity-90 text-white px-6 py-3 rounded-xl font-bold">
+        + Unda Kundi la Kwanza
+    </a>
+</div>
+{% endfor %}
+
 {% endblock %}

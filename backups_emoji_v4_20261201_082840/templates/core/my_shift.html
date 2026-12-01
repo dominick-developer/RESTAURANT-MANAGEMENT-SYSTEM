@@ -1,0 +1,72 @@
+{% extends "admin_base.html" %}
+{% block title %}Shift Yangu{% endblock %}
+{% block page_title %}&#128176; Shift Yangu{% endblock %}
+{% block content %}
+{% if shift %}
+<div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+    <div class="flex justify-between items-start mb-4">
+        <div>
+            <p class="text-xs text-gray-500">Shift iliyofunguliwa</p>
+            <p class="font-semibold text-lg">{{ shift.opened_at|date:"d/m/Y H:i" }}</p>
+        </div>
+        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">&#9679; Wazi</span>
+    </div>
+    <div class="grid grid-cols-3 gap-4 mb-4">
+        <div>
+            <p class="text-xs text-gray-500">Pesa ya Kuanzia</p>
+            <p class="font-bold">TZS {{ shift.opening_cash|floatformat:0 }}</p>
+        </div>
+        <div>
+            <p class="text-xs text-gray-500">Cash Iliyopokelewa</p>
+            <p class="font-bold text-green-600">TZS {{ shift.cash_received|floatformat:0 }}</p>
+        </div>
+        <div>
+            <p class="text-xs text-gray-500">Inayotarajiwa</p>
+            <p class="font-bold text-navy">TZS {{ shift.opening_cash|add:shift.cash_received|floatformat:0 }}</p>
+        </div>
+    </div>
+    <a href="{% url 'shift_close' shift.id %}" class="inline-block brand-orange text-white px-6 py-2.5 rounded-lg font-semibold">&#128274; Funga Shift</a>
+</div>
+{% else %}
+<div class="bg-white rounded-xl p-8 shadow-sm mb-6 text-center">
+    <p class="text-2xl mb-2">&#128274;</p>
+    <p class="font-semibold mb-1">Hakuna shift iliyo wazi</p>
+    <p class="text-sm text-gray-500 mb-4">Fungua shift kabla ya kupokea malipo</p>
+    <a href="{% url 'shift_open' %}" class="brand-orange text-white px-6 py-2.5 rounded-lg font-semibold inline-block">&#9654; Fungua Shift</a>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b"><h3 class="font-bold">Historia ya Shifts</h3></div>
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-left text-gray-600">
+            <tr>
+                <th class="px-6 py-3">Cashier</th>
+                <th class="px-6 py-3">Ilifunguliwa</th>
+                <th class="px-6 py-3">Ilifungwa</th>
+                <th class="px-6 py-3 text-right">Expected</th>
+                <th class="px-6 py-3 text-right">Declared</th>
+                <th class="px-6 py-3 text-right">Variance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in history %}
+            <tr class="border-t">
+                <td class="px-6 py-2">{{ s.cashier.full_name }}</td>
+                <td class="px-6 py-2 text-xs">{{ s.opened_at|date:"d/m H:i" }}</td>
+                <td class="px-6 py-2 text-xs">{{ s.closed_at|date:"d/m H:i"|default:"&#8211;" }}</td>
+                <td class="px-6 py-2 text-right">{{ s.expected_cash|floatformat:0|default:"&#8211;" }}</td>
+                <td class="px-6 py-2 text-right">{{ s.closing_cash_declared|floatformat:0|default:"&#8211;" }}</td>
+                <td class="px-6 py-2 text-right">
+                    {% if s.variance %}
+                    <span class="{% if s.variance < 0 %}text-red-600{% else %}text-green-600{% endif %} font-semibold">{{ s.variance|floatformat:0 }}</span>
+                    {% else %}&#8211;{% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">Hakuna historia bado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

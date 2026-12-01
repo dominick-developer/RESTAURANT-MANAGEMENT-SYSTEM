@@ -1,37 +1,37 @@
-{% extends "admin_base.html" %}
-{% block title %}Wateja{% endblock %}
-{% block page_title %}👥 Wateja ({{ customers|length }}){% endblock %}
-{% block content %}
-<form method="get" class="mb-4 flex gap-2">
-    <input type="text" name="q" value="{{ q }}" placeholder="Tafuta jina, simu, email&#8230;" class="flex-1 border rounded-lg px-4 py-2">
-    <button class="brand-orange text-white px-6 py-2 rounded-lg">Tafuta</button>
-</form>
-<div class="bg-white rounded-xl shadow-sm overflow-hidden">
-    <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-left text-gray-600">
-            <tr>
-                <th class="px-6 py-3">Jina</th>
-                <th class="px-6 py-3">Simu</th>
-                <th class="px-6 py-3">Email</th>
-                <th class="px-6 py-3 text-right">Alitumia</th>
-                <th class="px-6 py-3 text-center">Points</th>
-                <th class="px-6 py-3">Oda ya Mwisho</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for c in customers %}
-            <tr class="border-t hover:bg-gray-50">
-                <td class="px-6 py-3 font-semibold">{{ c.name|default:"&#8211;" }}</td>
-                <td class="px-6 py-3">{{ c.phone|default:"&#8211;" }}</td>
-                <td class="px-6 py-3">{{ c.email|default:"&#8211;" }}</td>
-                <td class="px-6 py-3 text-right">TZS {{ c.total_spent|floatformat:0 }}</td>
-                <td class="px-6 py-3 text-center">{{ c.loyalty_points }}</td>
-                <td class="px-6 py-3">{{ c.last_order_at|date:"d/m/Y H:i"|default:"&#8211;" }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="6" class="px-6 py-12 text-center text-gray-400">Hakuna wateja bado. Wateja huundwa moja kwa moja wanapoweka oda.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+{% extends "admin_base.html" %}
+{% block title %}Wateja{% endblock %}
+{% block page_title %}&#128101; Wateja ({{ customers|length }}){% endblock %}
+{% block content %}
+<form method="get" class="mb-4 flex gap-2">
+    <input type="text" name="q" value="{{ q }}" placeholder="Tafuta jina, simu, email&#8230;" class="flex-1 border rounded-lg px-4 py-2">
+    <button class="brand-orange text-white px-6 py-2 rounded-lg">Tafuta</button>
+</form>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-left text-gray-600">
+            <tr>
+                <th class="px-6 py-3">Jina</th>
+                <th class="px-6 py-3">Simu</th>
+                <th class="px-6 py-3">Email</th>
+                <th class="px-6 py-3 text-right">Alitumia</th>
+                <th class="px-6 py-3 text-center">Points</th>
+                <th class="px-6 py-3">Oda ya Mwisho</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in customers %}
+            <tr class="border-t hover:bg-gray-50">
+                <td class="px-6 py-3 font-semibold">{{ c.name|default:"&#8211;" }}</td>
+                <td class="px-6 py-3">{{ c.phone|default:"&#8211;" }}</td>
+                <td class="px-6 py-3">{{ c.email|default:"&#8211;" }}</td>
+                <td class="px-6 py-3 text-right">TZS {{ c.total_spent|floatformat:0 }}</td>
+                <td class="px-6 py-3 text-center">{{ c.loyalty_points }}</td>
+                <td class="px-6 py-3">{{ c.last_order_at|date:"d/m/Y H:i"|default:"&#8211;" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="px-6 py-12 text-center text-gray-400">Hakuna wateja bado. Wateja huundwa moja kwa moja wanapoweka oda.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

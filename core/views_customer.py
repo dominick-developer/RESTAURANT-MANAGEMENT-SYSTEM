@@ -307,25 +307,15 @@ def order_checkout(request, token):
         table.save()
 
     # ── PAY NOW: jaribu kuanzisha payment kwa adapter ──
-    if payment_choice == "PAY_NOW" and payment_method != "CASH":
-        try:
-            from .payments import get_adapter
-            adapter = get_adapter(payment_method, restaurant)
-            if adapter:
-                result = adapter.initiate(order, customer_phone)
-                if not result.success:
-                    messages.warning(
-                        request,
-                        f"{result.message} Oda yako imepokelewa – unaweza kulipa cash kwa mhudumu."
-                    )
-        except Exception as e:
-            messages.warning(request, "Malipo ya simu hayajakamilika. Oda yako imepokelewa – unaweza kulipa cash kwa mhudumu.")
-
     # Clear cart
     request.session[f"cart_{token}"] = {}
     messages.success(request, f"Oda {order.order_number} imepokelewa!")
-    return redirect("order_confirmation", order_id=order.id)
 
+    # Kama PAY_NOW, redirect kwa pay_now (ambayo itaanzisha malipo)
+    if payment_choice == "PAY_NOW" and payment_method != "CASH":
+        return redirect("pay_now", order_id=order.id)
+
+    return redirect("order_confirmation", order_id=order.id)
 
 # ═══════════════════════════════════════════════════
 # CONFIRMATION (with tracking link)
@@ -438,7 +428,7 @@ def _close_table_impl(request, table_id):
 def pay_now(request, order_id):
     """Anzisha malipo ya AzamPay kwa order iliyochagua 'Pay Now'."""
     import uuid
-    from azampay import AzamPay
+    from .payments.azampay import AzampayAdapter
     from .models import Order, Payment
 
     order = get_object_or_404(Order, id=order_id)
@@ -463,16 +453,14 @@ def pay_now(request, order_id):
     )
 
     try:
-        response, ref = AzamPay.mno_checkout(
-            mobile_number=phone,
-            amount=int(order.total_amount),
-            currency="TZS",
-            provider=provider,
-            external_id=external_id,
+        adapter = AzampayAdapter()
+        result = adapter.initiate(
+            order=order, phone=phone,
+            external_id=external_id, method=payment.method,
         )
-
+        response = result.provider_data
         # AzamPay inaweza kurudisha response ya mafanikio au kosa
-        if response and isinstance(response, dict) and response.get("success"):
+        if result.success:
             messages.success(request, "Ombi la malipo limetumwa kwenye simu yako. Tafadhali thibitisha.")
         else:
             # Kama response inaonyesha kosa, weka payment kama FAILED
@@ -485,7 +473,7 @@ def pay_now(request, order_id):
         payment.save()
         messages.error(request, f"Hitilafu ya mtandao: {str(e)}")
 
-    return redirect("order_confirmation", order_id=order.id)
+    return redirect("payment_waiting", order_id=order.id)
 
 
 @csrf_exempt
