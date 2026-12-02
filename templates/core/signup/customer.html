@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f97316">
+<title>Jisajili kama Mteja — MDS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body { background: #f9fafb; font-family: system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="min-h-screen p-4">
+
+<div class="max-w-md mx-auto pt-6">
+
+    <a href="{% url 'signup_choice' %}" class="inline-flex items-center gap-2 text-orange-600 font-bold mb-6 hover:underline">
+        ← Rudi
+    </a>
+
+    <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white text-3xl shadow-lg">🛒</div>
+            <h1 class="text-2xl font-black text-gray-900">Jisajili kama Mteja</h1>
+            <p class="text-sm text-gray-500 mt-1">Dakika 1 tu — anza kuagiza papo hapo</p>
+        </div>
+
+        {% if messages %}{% for m in messages %}
+        <div class="mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">{{ m }}</div>
+        {% endfor %}{% endif %}
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-bold mb-1 text-gray-700">Jina la Mtumiaji *</label>
+                <input type="text" name="username" required autofocus
+                       value="{{ form_data.username|default:'' }}"
+                       placeholder="mfano: juma_ali"
+                       class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
+                <p class="text-xs text-gray-400 mt-1">Herufi, namba, dot au underscore</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-1 text-gray-700">Jina Kamili *</label>
+                <input type="text" name="full_name" required
+                       value="{{ form_data.full_name|default:'' }}"
+                       placeholder="mfano: Juma Ali"
+                       class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-1 text-gray-700">Neno la Siri *</label>
+                <input type="password" name="password" required minlength="8"
+                       placeholder="Angalau herufi 8"
+                       class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-1 text-gray-700">Rudia Neno la Siri *</label>
+                <input type="password" name="password2" required minlength="8"
+                       placeholder="Rudia neno la siri"
+                       class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-1 text-gray-700">Mawasiliano (si lazima)</label>
+                <input type="text" name="contact"
+                       value="{{ form_data.contact|default:'' }}"
+                       placeholder="Simu au barua pepe"
+                       class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
+                <p class="text-xs text-gray-400 mt-1">Tutatumia kukutumia taarifa za oda</p>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-lg transition">
+                Kamilisha Kujisajili →
+            </button>
+
+            <p class="text-xs text-center text-gray-400 pt-2">
+                Kwa kujisajili, unakubali masharti yetu ya matumizi.
+            </p>
+        </form>
+    </div>
+
+    <p class="text-center text-sm text-gray-500 mt-6">
+        Una akaunti tayari? <a href="{% url 'customer_login' %}" class="text-orange-600 font-bold hover:underline">Ingia →</a>
+    </p>
+</div>
+
+</body>
+</html>

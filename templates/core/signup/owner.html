@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#9333ea">
+<title>Mwanzilishi — MDS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body { background: #f9fafb; font-family: system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="min-h-screen p-4">
+
+<div class="max-w-2xl mx-auto pt-6">
+
+    <a href="{% url 'signup_choice' %}" class="inline-flex items-center gap-2 text-purple-600 font-bold mb-6 hover:underline">
+        ← Rudi
+    </a>
+
+    <!-- Info Card -->
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden mb-6">
+        <div class="bg-gradient-to-br from-purple-600 to-indigo-700 p-6 text-white">
+            <div class="w-16 h-16 mb-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl">🏪</div>
+            <h1 class="text-2xl font-black mb-1">Mwanzilishi wa Restaurant</h1>
+            <p class="text-purple-100 text-sm">Unda mgahawa wako kwenye mfumo wa MDS</p>
+        </div>
+
+        <div class="p-6">
+            <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 mb-6">
+                <p class="text-purple-900 leading-relaxed">
+                    📞 <strong>Tafadhali wasiliana na wamiliki wa mfumo</strong> ili waweze kukuunganishia mgahawa wako. Muda wa majibu huwa ni <strong>ndani ya siku 1 ya kazi</strong>.
+                </p>
+            </div>
+
+            <h3 class="font-black text-gray-900 mb-3">Wasiliana nasi kwa njia zifuatazo:</h3>
+
+            <div class="space-y-3">
+                <!-- WhatsApp -->
+                <a href="https://wa.me/255661253815?text=Habari%2C%20nahitaji%20kuunganisha%20mgahawa%20wangu%20kwenye%20mfumo%20wa%20MDS"
+                   target="_blank"
+                   class="flex items-center gap-3 bg-green-50 hover:bg-green-100 border-2 border-green-200 rounded-2xl p-4 transition group">
+                    <div class="w-12 h-12 rounded-xl bg-green-500 flex items-center justify-center text-white text-2xl flex-shrink-0">💬</div>
+                    <div class="flex-1">
+                        <p class="font-bold text-gray-900">WhatsApp</p>
+                        <p class="text-sm text-gray-600">0661 253 815</p>
+                    </div>
+                    <span class="text-green-600 font-bold group-hover:translate-x-1 transition">→</span>
+                </a>
+
+                <!-- Phone -->
+                <a href="tel:+255661253815"
+                   class="flex items-center gap-3 bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 rounded-2xl p-4 transition group">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white text-2xl flex-shrink-0">📞</div>
+                    <div class="flex-1">
+                        <p class="font-bold text-gray-900">Simu ya Kawaida</p>
+                        <p class="text-sm text-gray-600">0661 253 815</p>
+                    </div>
+                    <span class="text-blue-600 font-bold group-hover:translate-x-1 transition">→</span>
+                </a>
+
+                <!-- Email -->
+                <a href="mailto:dominickmwenda99@gmail.com?subject=Nahitaji%20kuunganisha%20mgahawa%20kwenye%20MDS"
+                   class="flex items-center gap-3 bg-orange-50 hover:bg-orange-100 border-2 border-orange-200 rounded-2xl p-4 transition group">
+                    <div class="w-12 h-12 rounded-xl bg-orange-500 flex items-center justify-center text-white text-2xl flex-shrink-0">✉️</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-gray-900">Barua Pepe</p>
+                        <p class="text-sm text-gray-600 truncate">dominickmwenda99@gmail.com</p>
+                    </div>
+                    <span class="text-orange-600 font-bold group-hover:translate-x-1 transition">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview -->
+    {% if restaurants %}
+    <div class="bg-white rounded-3xl shadow-xl p-6">
+        <h3 class="font-black text-gray-900 mb-1 text-lg">Preview: Restaurant zinazotumia mfumo</h3>
+        <p class="text-sm text-gray-500 mb-4">Baadhi ya migahawa inayotumia MDS tayari:</p>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {% for r in restaurants %}
+            <div class="bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl p-4 border border-orange-100">
+                <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl mb-2 shadow-sm">🍽️</div>
+                <p class="font-bold text-gray-900 text-sm truncate">{{ r.name }}</p>
+                <p class="text-xs text-gray-500 truncate">{{ r.region }}</p>
+                <p class="text-xs text-gray-400 truncate">{{ r.get_category_display }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <p class="text-center text-sm text-gray-400 mt-4">
+            Mgahawa wako unaweza kuwa hapa! <a href="mailto:dominickmwenda99@gmail.com" class="text-purple-600 font-bold">Wasiliana nasi →</a>
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

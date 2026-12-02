@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f97316">
+<title>Jisajili — MDS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    body { background: #f9fafb; font-family: system-ui, -apple-system, sans-serif; }
+    .option-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+    .option-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15); border-color: #f97316; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="max-w-5xl w-full">
+
+    <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 mb-4">
+            <span class="text-4xl">🍽️</span>
+            <span class="font-black text-2xl text-gray-900">MDS Restaurant Manager</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-3">Karibu! Wewe ni nani?</h1>
+        <p class="text-gray-500 max-w-md mx-auto">Chagua aina ya akaunti unayotaka kuunda ili tukuunganishe na huduma sahihi.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <!-- Mteja -->
+        <a href="{% url 'signup_customer' %}" class="option-card block bg-white rounded-3xl shadow-md p-8 border-2 border-gray-100 text-center">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white text-4xl shadow-lg">
+                🛒
+            </div>
+            <h2 class="text-xl font-black text-gray-900 mb-2">Mteja</h2>
+            <p class="text-sm text-gray-500 mb-6 leading-relaxed">Agiza chakula, fuatilia oda zako, na upate rewards kila unapokula.</p>
+            <span class="inline-block bg-orange-500 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow">
+                Anza Kujisajili →
+            </span>
+        </a>
+
+        <!-- Mwanzilishi -->
+        <a href="{% url 'signup_owner' %}" class="option-card block bg-white rounded-3xl shadow-md p-8 border-2 border-gray-100 text-center">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-4xl shadow-lg">
+                🏪
+            </div>
+            <h2 class="text-xl font-black text-gray-900 mb-2">Mwanzilishi wa Restaurant</h2>
+            <p class="text-sm text-gray-500 mb-6 leading-relaxed">Anzisha mgahawa wako kwenye mfumo na simamia biashara yako kwa urahisi.</p>
+            <span class="inline-block bg-purple-600 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow">
+                Ona Maelezo →
+            </span>
+        </a>
+
+        <!-- Mfanyakazi -->
+        <a href="{% url 'signup_employee' %}" class="option-card block bg-white rounded-3xl shadow-md p-8 border-2 border-gray-100 text-center">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white text-4xl shadow-lg">
+                👨‍🍳
+            </div>
+            <h2 class="text-xl font-black text-gray-900 mb-2">Mfanyakazi wa Restaurant</h2>
+            <p class="text-sm text-gray-500 mb-6 leading-relaxed">Waiter, chef, cashier, manager — jiunge na timu ya mgahawa wako.</p>
+            <span class="inline-block bg-green-600 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow">
+                Ona Maelekezo →
+            </span>
+        </a>
+
+    </div>
+
+    <p class="text-center text-sm text-gray-400 mt-10">
+        Una akaunti tayari? <a href="{% url 'customer_login' %}" class="text-orange-600 font-bold hover:underline">Ingia hapa →</a>
+    </p>
+</div>
+
+</body>
+</html>

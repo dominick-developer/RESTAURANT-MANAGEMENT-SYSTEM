@@ -840,7 +840,8 @@ class CustomerAccountManager(BaseUserManager):
 
 class CustomerAccount(AbstractBaseUser):
     """Global customer account (across all restaurants)."""
-    phone = models.CharField(max_length=20, unique=True)
+    username = models.CharField(max_length=150, unique=True, null=True, blank=True, db_index=True)
+    phone = models.CharField(max_length=20, unique=True, blank=True, null=True, db_index=True)
     email = models.EmailField(blank=True)
     full_name = models.CharField(max_length=150)
     is_active = models.BooleanField(default=True)
@@ -854,7 +855,7 @@ class CustomerAccount(AbstractBaseUser):
 
     objects = CustomerAccountManager()
 
-    USERNAME_FIELD = "phone"
+    USERNAME_FIELD = "username"
     REQUIRED_FIELDS = ["full_name"]
 
     def __str__(self):

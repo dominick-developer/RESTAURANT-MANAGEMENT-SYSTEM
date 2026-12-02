@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10b981">
+<title>Mfanyakazi — MDS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body { background: #f9fafb; font-family: system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="max-w-md w-full">
+
+    <a href="{% url 'signup_choice' %}" class="inline-flex items-center gap-2 text-green-600 font-bold mb-6 hover:underline">
+        ← Rudi
+    </a>
+
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="bg-gradient-to-br from-green-500 to-emerald-600 p-8 text-center text-white">
+            <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-4xl">👨‍🍳</div>
+            <h1 class="text-2xl font-black">Mfanyakazi wa Restaurant</h1>
+        </div>
+
+        <div class="p-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6">
+                <div class="flex items-start gap-3">
+                    <span class="text-2xl">📢</span>
+                    <p class="text-amber-900 leading-relaxed text-sm">
+                        Tafadhali <strong>wasiliana na mwanzilishi wa mgahawa wako</strong> ili akupe ruhusa ya kuingia kwenye mfumo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-2 text-sm text-gray-600 mb-6">
+                <p>💡 Akaunti yako itaundwa na mmiliki au meneja wa mgahawa.</p>
+                <p>💡 Utapata email au taarifa ya kuingia mara akaunti yako ikiwa tayari.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <a href="{% url 'signup_choice' %}"
+                   class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl text-center transition">
+                    ← Rudi Nyuma
+                </a>
+                <a href="{% url 'login' %}"
+                   class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl text-center shadow transition">
+                    Ingia kama Mfanyakazi →
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
