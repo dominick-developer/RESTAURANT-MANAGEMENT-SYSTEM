@@ -1,0 +1,94 @@
+{% load static %}<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chagua Mgahawa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#f9fafb;font-family:system-ui,-apple-system,sans-serif}</style>
+</head><body class="pb-10">
+
+{% include "core/customer_app/partials/_sidebar.html" %}
+<div class="main-wrapper min-h-screen">
+  <section class="bg-gradient-to-br from-orange-500 to-red-600 text-white px-5 lg:px-10 pt-8 pb-10 rounded-b-3xl shadow-xl">
+    <div class="max-w-3xl">
+      <a href="{% url 'customer_app:order_now' %}" class="inline-flex items-center gap-2 bg-white/20 px-3 py-2 rounded-full mb-3 hover:bg-white/30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg><span class="text-sm font-bold">Nyuma</span>
+      </a>
+      <h1 class="text-3xl lg:text-5xl font-black">⏳ Wahi Foleni</h1>
+      <p class="text-orange-100 text-base lg:text-xl mt-2">Chagua mgahawa ulio karibu nawe</p>
+    </div>
+  </section>
+  <main class="max-w-3xl mx-auto px-4 lg:px-10 -mt-4 relative z-10 pb-8">
+
+    {% if messages %}{% for m in messages %}
+    <div class="p-3 rounded-xl bg-white shadow-md border-l-4 {% if m.tags == 'error' %}border-red-500 text-red-800{% else %}border-green-500 text-green-800{% endif %} mb-3 text-sm font-medium">{{ m }}</div>
+    {% endfor %}{% endif %}
+
+    <div class="bg-white rounded-2xl shadow-md p-4 mb-4 flex items-center justify-between flex-wrap gap-2">
+      <button id="gpsBtn" onclick="requestGPS()" class="bg-orange-100 text-orange-700 font-bold px-4 py-2 rounded-full hover:bg-orange-200">📍 <span id="gpsStatus">Weka location</span></button>
+      <span id="gpsHint" class="text-sm text-gray-500">Location itasaidia kupanga kwa umbali</span>
+    </div>
+
+    <div class="space-y-3">
+      {% for r in restaurants %}
+      <div data-restaurant-id="{{ r.id }}" class="restaurant-card bg-white rounded-2xl shadow-sm p-4 flex items-center gap-3">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center text-2xl flex-shrink-0">🍽️</div>
+        <div class="flex-1 min-w-0">
+          <p class="font-black text-lg text-gray-900 truncate">{{ r.name }}</p>
+          <p class="text-sm text-gray-500 truncate">{{ r.region }}</p>
+          <p class="distance-badge text-sm font-bold text-orange-600 mt-1 hidden"></p>
+        </div>
+        <form method="POST" action="{% url 'customer_app:queue_join' restaurant_id=r.id %}" class="flex-shrink-0">
+          {% csrf_token %}
+          <input type="hidden" name="phone" value="{{ preference.phone }}">
+          <button type="submit" class="bg-purple-500 hover:bg-purple-600 text-white font-bold px-4 py-2 rounded-lg text-sm">Chagua →</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="text-center text-gray-500 py-8 bg-white rounded-2xl">Hakuna migahawa kwa sasa.</p>
+      {% endfor %}
+    </div>
+
+    <p class="text-sm text-gray-500 text-center mt-5 bg-yellow-50 p-3 rounded-xl">⏱️ Nafasi itashikiliwa kwa <strong>dakika 15</strong>. Baada ya hapo itachukuliwa na mtu mwingine.</p>
+  </main>
+</div>
+
+<script>
+const RESTAURANTS_GEO = {{ restaurants_geo|safe }};
+let userLocation = null;
+function haversine(a,b,c,d){const R=6371;const dLat=(c-a)*Math.PI/180;const dLon=(d-b)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function requestGPS(){
+  if(!navigator.geolocation){alert("Hakuna GPS.");return;}
+  document.getElementById("gpsStatus").textContent="Inatafuta...";
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>{
+      userLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      document.getElementById("gpsStatus").textContent="Imepatikana ✓";
+      document.getElementById("gpsBtn").className="bg-green-100 text-green-700 font-bold px-4 py-2 rounded-full";
+      updateDistances();
+    },
+    (err)=>{document.getElementById("gpsStatus").textContent="Imeshindwa";alert(err.message);},
+    {enableHighAccuracy:true,timeout:10000}
+  );
+}
+function updateDistances(){
+  if(!userLocation)return;
+  document.querySelectorAll(".restaurant-card").forEach(card=>{
+    const r=RESTAURANTS_GEO.find(x=>x.id===card.dataset.restaurantId);
+    if(!r||!r.lat)return;
+    const d=haversine(userLocation.lat,userLocation.lng,r.lat,r.lng);
+    const b=card.querySelector(".distance-badge");
+    b.textContent=`📍 ${d.toFixed(1)} km kutoka kwako`;
+    b.classList.remove("hidden");
+  });
+  const container=document.querySelector(".space-y-3");
+  const cards=Array.from(container.querySelectorAll(".restaurant-card"));
+  cards.sort((a,b)=>{
+    const ra=RESTAURANTS_GEO.find(x=>x.id===a.dataset.restaurantId)||{};
+    const rb=RESTAURANTS_GEO.find(x=>x.id===b.dataset.restaurantId)||{};
+    const da=(ra.lat)?haversine(userLocation.lat,userLocation.lng,ra.lat,ra.lng):9999;
+    const db=(rb.lat)?haversine(userLocation.lat,userLocation.lng,rb.lat,rb.lng):9999;
+    return da-db;
+  });
+  cards.forEach(c=>container.appendChild(c));
+}
+</script>
+</body></html>

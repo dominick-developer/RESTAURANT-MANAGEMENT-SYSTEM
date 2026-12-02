@@ -62,6 +62,8 @@ class Restaurant(models.Model):
     currency = models.CharField(max_length=8, default="TZS")
     timezone = models.CharField(max_length=64, default="Africa/Dar_es_Salaam")
     status = models.CharField(max_length=20, default="ACTIVE")
+    latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True, help_text="GPS lat")
+    longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True, help_text="GPS lng")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -81,6 +83,15 @@ class RestaurantSettings(models.Model):
     promo_message = models.TextField(default="Install our app today and enjoy exclusive rewards every time you visit us.", blank=True)
     loyalty_points_per_1000 = models.PositiveIntegerField(default=10, help_text="Points kwa kila TZS 1000 iliyotumika")
     loyalty_min_points_for_reward = models.PositiveIntegerField(default=100, help_text="Points zinazohitajika kwa reward moja")
+    
+    # Delivery / Geofencing
+    points_per_queue_join = models.PositiveIntegerField(default=100, help_text="Points kwa kujiunga foleni")
+    points_per_delivery = models.PositiveIntegerField(default=150, help_text="Points kwa kuomba delivery")
+    loyalty_reward_value_tzs = models.DecimalField(max_digits=10, decimal_places=2, default=5000, help_text="Thamani ya reward (TZS) kwa points zilizowekwa")
+    delivery_enabled = models.BooleanField(default=False, help_text="Washa huduma ya delivery")
+    delivery_radius_km = models.DecimalField(max_digits=5, decimal_places=2, default=5, help_text="Umbali wa juu wa delivery (km)")
+    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Ada ya delivery (TZS)")
+    free_delivery_min_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Kiasi cha chini kwa delivery bure (0 = hakuna)")
 
 
 class Employee(models.Model):
@@ -245,6 +256,10 @@ class Order(models.Model):
     discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     notes = models.TextField(blank=True)
+    delivery_address = models.TextField(blank=True)
+    delivery_lat = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    delivery_lng = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    scheduled_for = models.DateTimeField(null=True, blank=True, help_text="Muda wa kula/kuagiza (pre-order)")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -253,6 +268,7 @@ class Order(models.Model):
         indexes = [
             models.Index(fields=["restaurant", "status", "created_at"]),
             models.Index(fields=["session"]),
+            models.Index(fields=["scheduled_for"]),
         ]
 
     def __str__(self):
@@ -843,3 +859,115 @@ class CustomerAccount(AbstractBaseUser):
 
     def __str__(self):
         return f"{self.full_name} <{self.phone}>"
+
+# ═══════════════════════════════════════════════════════════════
+# CUSTOMER PREFERENCE (Bila auth — session-based)
+# ═══════════════════════════════════════════════════════════════
+
+class CustomerPreference(models.Model):
+    """Inahifadhi maswai ya mteja kwa session ya browser (bila akaunti)."""
+    MEAL_CHOICES = [
+        ("BREAKFAST", "Breakfast"),
+        ("LUNCH", "Lunch"),
+        ("DINNER", "Dinner"),
+    ]
+
+    session_key = models.CharField(max_length=64, unique=True, db_index=True)
+    device_id = models.CharField(max_length=64, blank=True, db_index=True)
+    full_name = models.CharField(max_length=150, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    preferred_meal_type = models.CharField(max_length=20, choices=MEAL_CHOICES, default="LUNCH")
+    preferred_eat_time = models.TimeField(null=True, blank=True)
+    daily_budget = models.DecimalField(max_digits=12, decimal_places=2, default=0, help_text="Bajeti ya kila siku (TZS)")
+    saved_address = models.TextField(blank=True, default="", help_text="Anwani ya nyumbani (mfano: Tanzania, Arusha, Ngarenaro, Kituo cha Polisi)")
+    saved_latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    saved_longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    language = models.CharField(
+        max_length=5, default="sw",
+        choices=[("sw", "Kiswahili"), ("en", "English")],
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return f"{self.full_name or 'Mgeni'} ({self.phone or 'no phone'})"
+
+# ═══════════════════════════════════════════════════════════════
+# SERVICE AREAS / QUEUE / DELIVERY (Awamu B+)
+# ═══════════════════════════════════════════════════════════════
+
+class ServiceArea(models.Model):
+    """Eneo maarufu la delivery (Mikocheni, Masaki, Kariakoo...)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=100, unique=True)
+    latitude = models.DecimalField(max_digits=10, decimal_places=7)
+    longitude = models.DecimalField(max_digits=10, decimal_places=7)
+    radius_km = models.DecimalField(max_digits=5, decimal_places=2, default=3)
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class QueueTicket(models.Model):
+    """Nafasi ya mteja kwenye foleni (dakika 15 hold)."""
+    STATUS_CHOICES = [
+        ("HOLDING", "Inashikilia"),
+        ("CONVERTED", "Imegeuzwa oda"),
+        ("EXPIRED", "Imeisha muda"),
+        ("CANCELLED", "Imeachwa"),
+    ]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name="queue_tickets")
+    phone = models.CharField(max_length=20)
+    customer_name = models.CharField(max_length=150, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="HOLDING")
+    expires_at = models.DateTimeField()
+    customer_session = models.CharField(max_length=64, blank=True, db_index=True)
+    points_awarded = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def is_active(self):
+        return self.status == "HOLDING" and self.expires_at > timezone.now()
+
+    @property
+    def seconds_remaining(self):
+        delta = self.expires_at - timezone.now()
+        return max(0, int(delta.total_seconds()))
+
+
+class DeliveryRequest(models.Model):
+    """Ombi la delivery — lina GPS na eneo maarufu."""
+    STATUS_CHOICES = [
+        ("PENDING", "Inasubiri"),
+        ("ACCEPTED", "Imekubaliwa"),
+        ("EXPIRED", "Imeisha muda"),
+        ("CANCELLED", "Imeachwa"),
+    ]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name="delivery_requests")
+    phone = models.CharField(max_length=20)
+    customer_name = models.CharField(max_length=150, blank=True)
+    address_text = models.TextField()
+    latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
+    service_area = models.ForeignKey(ServiceArea, on_delete=models.SET_NULL, null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
+    expires_at = models.DateTimeField()
+    customer_session = models.CharField(max_length=64, blank=True, db_index=True)
+    points_awarded = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

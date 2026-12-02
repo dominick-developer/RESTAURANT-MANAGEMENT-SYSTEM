@@ -1,0 +1,84 @@
+{% load static %}<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rewards</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#f9fafb;font-family:system-ui,-apple-system,sans-serif}</style>
+</head><body class="pb-10">
+
+{% include "core/customer_app/partials/_sidebar.html" %}
+<div class="main-wrapper min-h-screen">
+  <section class="bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 text-white px-5 lg:px-10 pt-8 lg:pt-14 pb-16 rounded-b-[2.5rem] shadow-xl">
+    <div class="max-w-3xl">
+      <h1 class="text-4xl lg:text-6xl font-black">🎁 Rewards Zako</h1>
+      <p class="text-purple-200 text-lg lg:text-xl mt-2">Karibu, {{ preference.full_name }}</p>
+      <div class="mt-6 bg-white/20 backdrop-blur-sm rounded-2xl p-5 inline-block">
+        <p class="text-purple-100 text-sm uppercase font-bold">Points zako</p>
+        <p class="text-5xl lg:text-7xl font-black">{{ total_points }}</p>
+      </div>
+    </div>
+  </section>
+  <main class="max-w-3xl mx-auto px-4 lg:px-10 -mt-8 relative z-10 pb-8">
+
+    <div class="bg-gradient-to-br from-purple-50 via-indigo-50 to-blue-50 rounded-2xl shadow-sm p-5 lg:p-6 mb-5 border border-purple-100">
+      <h2 class="text-xl lg:text-2xl font-black text-purple-900 mb-3">📖 Jinsi Points Zinavyofanya Kazi</h2>
+      <div class="space-y-3">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl flex-shrink-0">🛍️</span>
+          <p class="text-base text-purple-900"><strong>Nunua chakula</strong> kwa kutumia platform yetu</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-2xl flex-shrink-0">⭐</span>
+          <p class="text-base text-purple-900">Unajipatia <strong class="text-orange-600">points 100 kila siku</strong> unaponunua chakula kwa kutumia app yetu</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-2xl flex-shrink-0">⏳</span>
+          <p class="text-base text-purple-900">Baada ya muda, <strong>vuna points zako</strong> na ununue chakula</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-2xl flex-shrink-0">🎁</span>
+          <p class="text-base text-purple-900"><strong>Points {{ min_pts }}</strong> = punguzo la <strong class="text-green-600">TZS {{ reward_val|floatformat:0 }}</strong></p>
+        </div>
+      </div>
+    </div>
+
+    {% if can_redeem %}
+    <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl shadow-xl p-6 mb-5 text-white">
+      <p class="font-black text-2xl mb-1">🎉 Umefikia points {{ min_pts }}!</p>
+      <p class="text-base text-orange-100 mb-3">Unaweza kutumia points kupata punguzo la TZS {{ reward_val|floatformat:0 }} kwenye order yako ijayo.</p>
+      <a href="{% url 'customer_app:explore' %}" class="inline-block bg-white text-orange-600 font-black px-5 py-3 rounded-xl">Chagua Mgahawa →</a>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl shadow-md p-5 mb-5">
+      <p class="text-base text-gray-700">Unahitaji <strong class="text-orange-600">{{ min_pts }} points</strong> kupata punguzo la <strong>TZS {{ reward_val|floatformat:0 }}</strong>.</p>
+      <p class="text-sm text-gray-500 mt-2">Bado points {{ min_pts|add:"-"|add:total_points }} zaidi!</p>
+    </div>
+    {% endif %}
+
+    {% if transactions %}
+    <div class="bg-white rounded-2xl shadow-md p-5">
+      <h2 class="text-xl font-black text-gray-900 mb-4">Historia ya Points</h2>
+      <div class="space-y-2">
+        {% for t in transactions %}
+        <div class="flex justify-between items-center py-2 border-b last:border-0">
+          <div>
+            <p class="font-bold text-sm text-gray-900">{{ t.description }}</p>
+            <p class="text-xs text-gray-400">{{ t.created_at|date:"d M Y, H:i" }}</p>
+          </div>
+          <span class="font-black text-lg {% if t.points > 0 %}text-green-600{% else %}text-red-500{% endif %}">
+            {% if t.points > 0 %}+{% endif %}{{ t.points }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl shadow-md p-8 text-center">
+      <div class="text-6xl mb-3">🎁</div>
+      <p class="text-lg font-bold text-gray-900 mb-2">Bado hujapata points</p>
+      <p class="text-base text-gray-500 mb-4">Jiunge foleni au omba delivery kupata points!</p>
+      <a href="{% url 'customer_app:order_now' %}" class="inline-block bg-orange-500 text-white font-bold px-6 py-3 rounded-xl">Anza Sasa →</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+</body></html>

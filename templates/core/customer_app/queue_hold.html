@@ -1,0 +1,70 @@
+{% load static %}<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nafasi Yako</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#f9fafb;font-family:system-ui,-apple-system,sans-serif}</style>
+</head><body class="pb-10">
+<main class="max-w-lg mx-auto px-4 pt-8 pb-10">
+
+  {% if ticket.status == "HOLDING" %}
+  <div class="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-3xl shadow-2xl p-6 text-white text-center mb-5">
+    <div class="text-5xl mb-3">⏱️</div>
+    <p class="text-purple-200 text-sm uppercase font-bold tracking-wider">Nafasi yako inashikiliwa</p>
+    <p id="countdown" class="text-7xl font-black mt-2 mb-2">15:00</p>
+    <p class="text-purple-200 text-base">kwenye <strong>{{ ticket.restaurant.name }}</strong></p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-md p-5 mb-4">
+    <p class="text-xs text-gray-500 uppercase font-bold mb-1">Namba ya simu</p>
+    <p class="font-black text-lg text-gray-900">{{ ticket.phone }}</p>
+    <p class="text-sm text-gray-500 mt-2">Tutakupigia simu kwa namba hii.</p>
+  </div>
+
+  {% if ticket.points_awarded > 0 %}
+  <div class="bg-green-50 border border-green-200 rounded-2xl p-4 mb-4 text-green-800">
+    <p class="font-bold">🎁 Umepata points {{ ticket.points_awarded }}!</p>
+    <p class="text-sm mt-1">Points zitaongezwa kwenye rewards yako.</p>
+  </div>
+  {% endif %}
+
+  <a href="{% url 'customer_app:preorder_menu' restaurant_id=ticket.restaurant.id %}" class="block w-full bg-orange-500 hover:bg-orange-600 text-white font-black py-4 rounded-xl text-lg text-center shadow-lg transition mb-3">🍽️ Endelea Kuagiza</a>
+
+  <form method="POST" action="{% url 'customer_app:queue_cancel' ticket_id=ticket.id %}">
+    {% csrf_token %}
+    <button type="submit" class="w-full text-gray-500 font-bold py-3 rounded-xl hover:bg-gray-100 transition">✕ Acha Nafasi</button>
+  </form>
+
+  {% elif ticket.status == "EXPIRED" %}
+  <div class="bg-red-50 border border-red-200 rounded-3xl p-8 text-center">
+    <div class="text-6xl mb-3">⏰</div>
+    <h1 class="text-2xl font-black text-red-800 mb-2">Nafasi Imechukuliwa!</h1>
+    <p class="text-base text-red-700 mb-5">Muda wa dakika 15 umepita. Mtu mwingine amechukua nafasi yako.</p>
+    <a href="{% url 'customer_app:queue_pick' %}" class="inline-block bg-orange-500 text-white font-bold px-6 py-3 rounded-xl">🔄 Jaribu Tena</a>
+  </div>
+
+  {% else %}
+  <div class="bg-gray-50 border border-gray-200 rounded-3xl p-8 text-center">
+    <div class="text-6xl mb-3">✕</div>
+    <h1 class="text-2xl font-black text-gray-800 mb-2">Nafasi Imeachwa</h1>
+    <a href="{% url 'customer_app:queue_pick' %}" class="inline-block bg-orange-500 text-white font-bold px-6 py-3 rounded-xl mt-3">🔄 Anza Tena</a>
+  </div>
+  {% endif %}
+
+</main>
+
+{% if ticket.status == "HOLDING" %}
+<script>
+let secs = {{ seconds_remaining }};
+const el = document.getElementById("countdown");
+function tick() {
+  if (secs <= 0) { el.textContent = "00:00"; location.reload(); return; }
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  el.textContent = String(m).padStart(2,'0') + ":" + String(s).padStart(2,'0');
+  secs--;
+}
+tick();
+setInterval(tick, 1000);
+</script>
+{% endif %}
+</body></html>

@@ -1,10 +1,10 @@
-# Python
+# ═══ Python ═══
 __pycache__/
 *.py[cod]
 *.pyo
 .Python
 
-# Django
+# ═══ Django ═══
 *.sqlite3
 db.sqlite3
 *.log
@@ -13,7 +13,7 @@ local_settings.py
 .env.*
 !.env.example
 
-# Static & Media
+# ═══ Static & Media ═══
 staticfiles/
 media/
 *.jpg
@@ -23,22 +23,44 @@ media/
 *.webp
 !static/pwa/icons/*.png
 
-# Virtual env
+# ═══ Virtual env ═══
 .venv/
 venv/
 env/
 ENV/
 
-# IDE
+# ═══ IDE / OS ═══
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Backups
+# ═══ Backups ═══
 *.bak
 *.backup
+*.bak_*
+backups/
+backups_*/
+
+# ═══ Dev scripts (ROOT only - doesn't touch core/ or templates/) ═══
+/_*.py
+/add_*.py
+/apply_*.py
+/create_*.py
+/ensure_*.py
+/fix_*.py
+/manual_*.py
+/redesign_*.py
+/show_*.py
+/unify_*.py
+/update_*.py
+/verify_*.py
+system_snapshot.txt
+deploy_check.txt
+
+# ═══ Test outputs ═══
+.pytest_cache/
+.coverage
+htmlcov/
