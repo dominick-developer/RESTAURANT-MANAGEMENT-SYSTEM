@@ -95,6 +95,15 @@ def dashboard(request):
     restaurants_qs = Restaurant.objects.filter(status="ACTIVE").select_related("settings").order_by("name")
     restaurants = list(restaurants_qs[:20])
 
+    # Credibility badges kwa kila restaurant
+    from .models import RestaurantCredibility
+    credibility_map = {
+        c.restaurant_id: c
+        for c in RestaurantCredibility.objects.filter(
+            restaurant__in=restaurants
+        ).select_related("restaurant")
+    }
+
     # Serialize restaurant GPS + delivery info kwa JS
     restaurants_geo = []
     for r in restaurants:
@@ -199,6 +208,7 @@ def dashboard(request):
         "total_spent": total_spent,
         "unread_notifications": unread_notifications,
         "restaurants_geo": restaurants_geo,
+        "credibility_map": credibility_map,
     })
 
 

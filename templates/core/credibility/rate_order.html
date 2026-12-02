@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f59e0b">
+<title>Toa Maoni - MDS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    body { background: #f9fafb; font-family: system-ui, -apple-system, sans-serif; }
+    .star-btn { transition: transform 0.1s ease; cursor: pointer; }
+    .star-btn:active { transform: scale(1.2); }
+    .star-btn.active { filter: none; transform: scale(1.1); }
+    .star-btn:not(.active) { filter: grayscale(100%) opacity(0.3); }
+</style>
+</head>
+<body class="p-4 min-h-screen flex items-center justify-center">
+
+<div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 md:p-8">
+
+    <div class="text-center mb-6">
+        <div class="text-5xl mb-2">🌟</div>
+        <h1 class="text-2xl font-black text-gray-900">Toa Maoni Yako</h1>
+        <p class="text-sm text-gray-500 mt-1">{{ order.restaurant.name }} · {{ order.order_number }}</p>
+    </div>
+
+    {% if messages %}{% for m in messages %}
+    <div class="mb-4 p-3 rounded-xl bg-red-50 text-red-800 text-sm">{{ m }}</div>
+    {% endfor %}{% endif %}
+
+    <form method="POST" id="ratingForm" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- FOOD QUALITY -->
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">🍽️ Ubora wa Chakula</label>
+            <div class="flex justify-center gap-2" data-field="food_quality">
+                {% for i in "12345" %}
+                <button type="button" class="star-btn text-4xl" data-value="{{ forloop.counter }}">⭐</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="food_quality" id="food_quality" required>
+        </div>
+
+        <!-- CLEANLINESS -->
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">✨ Usafi wa Mazingira</label>
+            <div class="flex justify-center gap-2" data-field="cleanliness">
+                {% for i in "12345" %}
+                <button type="button" class="star-btn text-4xl" data-value="{{ forloop.counter }}">⭐</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="cleanliness" id="cleanliness" required>
+        </div>
+
+        <!-- STAFF SERVICE -->
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">👨‍🍳 Huduma ya Mhudumu</label>
+            <div class="flex justify-center gap-2" data-field="staff_service">
+                {% for i in "12345" %}
+                <button type="button" class="star-btn text-4xl" data-value="{{ forloop.counter }}">⭐</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="staff_service" id="staff_service" required>
+        </div>
+
+        <!-- STAFF SELECT -->
+        {% if staff_list %}
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">👤 Nani alikuhudumia? (si lazima)</label>
+            <select name="employee_id" class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500">
+                <option value="">-- Chagua mhudumu --</option>
+                {% for s in staff_list %}
+                <option value="{{ s.id }}">{{ s.user.full_name }} ({{ s.get_role_display }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <!-- COMMENT -->
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">💬 Maoni ya ziada (si lazima)</label>
+            <textarea name="comment" rows="2" maxlength="500" placeholder="Mfano: Chakula kilikuwa kitamu sana..."
+                      class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-lg transition">
+            Tuma Maoni ⭐
+        </button>
+    </form>
+</div>
+
+<script>
+    document.querySelectorAll("[data-field]").forEach(group => {
+        const field = group.dataset.field;
+        const buttons = group.querySelectorAll(".star-btn");
+        const input = document.getElementById(field);
+
+        buttons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const val = parseInt(btn.dataset.value);
+                input.value = val;
+                buttons.forEach((b, i) => {
+                    b.classList.toggle("active", i < val);
+                });
+            });
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ﻿from django.urls import path, include
 from django.contrib.auth.decorators import login_required
-from . import views
+from . import views, views_credibility
 from . import views_customer
 from . import platform_views
 from . import api_views
@@ -137,4 +137,9 @@ urlpatterns = [
     path("devices/<uuid:device_id>/delete/", views.device_delete, name="device_delete"),
     path("devices/<uuid:device_id>/qr/", views.device_print_qr, name="device_print_qr"),
     path("manage/", include("core.restaurant_admin_urls")),
+    # ═══ Credibility & Rewards ═══
+    path("rate/<uuid:order_id>/", views_credibility.rate_order, name="rate_order"),
+    path("r/<uuid:restaurant_id>/credibility/", views_credibility.restaurant_credibility, name="restaurant_credibility"),
+    path("r/<uuid:restaurant_id>/leaderboard/", views_credibility.staff_leaderboard, name="staff_leaderboard"),
+    path("r/<uuid:restaurant_id>/rewards/", views_credibility.reward_distribution, name="reward_distribution"),
 ]
