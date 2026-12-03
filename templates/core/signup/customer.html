@@ -18,6 +18,12 @@
     </a>
 
     <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8">
+        {% if request.GET.next %}
+        <div class="mb-4 p-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 text-sm">
+            🛒 <strong>Hatua moja tu!</strong> Jisajili (dakika 1) ili kukamilisha oda yako. Taarifa zako zimejazwa tayari.
+        </div>
+        {% endif %}
+        
         <div class="text-center mb-6">
             <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white text-3xl shadow-lg">🛒</div>
             <h1 class="text-2xl font-black text-gray-900">Jisajili kama Mteja</h1>
@@ -30,11 +36,12 @@
 
         <form method="POST" class="space-y-4">
             {% csrf_token %}
+            {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% elif request.POST.next %}<input type="hidden" name="next" value="{{ request.POST.next }}">{% endif %}
 
             <div>
                 <label class="block text-sm font-bold mb-1 text-gray-700">Jina la Mtumiaji *</label>
                 <input type="text" name="username" required autofocus
-                       value="{{ form_data.username|default:'' }}"
+                       value="{{ form_data.username|default:"" }}"
                        placeholder="mfano: juma_ali"
                        class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
                 <p class="text-xs text-gray-400 mt-1">Herufi, namba, dot au underscore</p>
@@ -43,7 +50,7 @@
             <div>
                 <label class="block text-sm font-bold mb-1 text-gray-700">Jina Kamili *</label>
                 <input type="text" name="full_name" required
-                       value="{{ form_data.full_name|default:'' }}"
+                       value="{{ form_data.full_name|default:prefill.full_name }}"
                        placeholder="mfano: Juma Ali"
                        class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
             </div>
@@ -65,7 +72,7 @@
             <div>
                 <label class="block text-sm font-bold mb-1 text-gray-700">Mawasiliano (si lazima)</label>
                 <input type="text" name="contact"
-                       value="{{ form_data.contact|default:'' }}"
+                       value="{{ form_data.contact|default:prefill.contact }}"
                        placeholder="Simu au barua pepe"
                        class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
                 <p class="text-xs text-gray-400 mt-1">Tutatumia kukutumia taarifa za oda</p>
