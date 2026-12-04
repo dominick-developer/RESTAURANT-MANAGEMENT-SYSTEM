@@ -44,10 +44,17 @@
     </div>
 
     <div class="space-y-2">
+        {% if order.session %}
         <a href="{% url 'order_track' session_token=order.session.id %}" 
            class="block w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3.5 rounded-xl shadow">
             👁️ Fuatilia Oda
         </a>
+        {% else %}
+        <a href="{% url 'customer_app:dashboard' %}" 
+           class="block w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3.5 rounded-xl shadow">
+            📋 Oda Zangu
+        </a>
+        {% endif %}
         <a href="{% url 'customer_app:dashboard' %}" 
            class="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl">
             🏠 Nyumbani
