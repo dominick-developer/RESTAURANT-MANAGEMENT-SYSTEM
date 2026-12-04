@@ -58,3 +58,32 @@ class MultiModelBackend(ModelBackend):
             return User.objects.get(pk=user_id)
         except (User.DoesNotExist, ValueError, ValidationError):
             return None
+
+from django.contrib import auth
+from django.contrib.auth.models import AnonymousUser
+from django.utils.functional import SimpleLazyObject
+
+
+def get_multi_user(request):
+    if not hasattr(request, "_cached_user"):
+        session_key = request.session.get(auth.SESSION_KEY)
+        if not session_key:
+            request._cached_user = AnonymousUser()
+        else:
+            try:
+                request._cached_user = CustomerAccount.objects.get(pk=session_key)
+            except (CustomerAccount.DoesNotExist, ValueError, ValidationError):
+                try:
+                    request._cached_user = auth.get_user(request)
+                except (ValueError, ValidationError):
+                    request._cached_user = AnonymousUser()
+    return request._cached_user
+
+
+class MultiModelAuthMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        request.user = SimpleLazyObject(lambda: get_multi_user(request))
+        return self.get_response(request)
