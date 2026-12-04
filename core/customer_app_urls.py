@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views_customer_app as app
+from . import views_customer_auth as customer_auth
 
 app_name = "customer_app"
 
@@ -29,5 +30,6 @@ urlpatterns = [
     path("rewards/", app.rewards, name="rewards"),
     path("support/", app.support, name="support"),
     path("settings/", app.settings_page, name="settings"),
+    path("logout/", customer_auth.customer_logout, name="customer_logout"),
     path("my-location/", app.my_location, name="my_location"),
 ]
