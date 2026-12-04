@@ -1,4 +1,4 @@
-﻿"""Sasisha seed_demo ili kubadilisha vyakula vilivyopo."""
+"""Sasisha seed_demo ili kubadilisha vyakula vilivyopo."""
 
 from pathlib import Path
 

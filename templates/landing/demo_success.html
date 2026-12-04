@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Demo Request Received – TanzaTech{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-icon">&#10003;</div>
+        <h1>Demo Request Received!</h1>
+        <p>Thank you for your interest. Our team will contact you to schedule a demonstration.</p>
+        <div class="success-actions">
+            <a href="{% url 'welcome' %}" class="btn-success btn-success-primary">Back to Home</a>
+            <a href="{% url 'request_installation' %}" class="btn-success btn-success-outline">Request Installation</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

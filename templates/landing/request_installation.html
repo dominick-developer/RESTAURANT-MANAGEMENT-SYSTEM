@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Request Installation – TanzaTech Solutions{% endblock %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">
+
+<div class="form-page">
+    <div class="form-container">
+
+        <div class="form-header">
+            <h1>Request System Installation</h1>
+            <p>Tell us about your business. Our team will review and contact you to discuss installation, pricing and implementation.</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-steps">
+                <div class="progress-step active" data-step="1"></div>
+                <div class="progress-step" data-step="2"></div>
+                <div class="progress-step" data-step="3"></div>
+                <div class="progress-step" data-step="4"></div>
+                <div class="progress-step" data-step="5"></div>
+            </div>
+            <div class="step-indicator">
+                <span class="current" id="current-step-label">Step 1 of 5 – Business</span>
+                <span class="total" id="step-title">Business Information</span>
+            </div>
+        </div>
+
+        <form id="install-form" method="post" action="{% url 'request_installation' %}" onsubmit="handleSubmit(event)">
+            {% csrf_token %}
+
+            <!-- STEP 1: BUSINESS -->
+            <div class="form-step active" data-step="1">
+                <div class="form-content">
+                    <h2>Business Information</h2>
+                    <p class="step-desc">Tell us about your business so we can recommend the right solution.</p>
+
+                    <div class="form-group">
+                        <label>Business Name <span class="required">*</span></label>
+                        <input type="text" name="business_name" required placeholder="e.g. Kilimanjaro Cafe">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Business Type <span class="required">*</span></label>
+                            <select name="business_type" required>
+                                <option value="">Select type</option>
+                                <option value="RESTAURANT">Restaurant</option>
+                                <option value="CAFE">Café</option>
+                                <option value="HOTEL_RESTAURANT">Hotel Restaurant</option>
+                                <option value="FAST_FOOD">Fast Food</option>
+                                <option value="BAR_RESTAURANT">Bar & Restaurant</option>
+                                <option value="BAKERY">Bakery</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Country <span class="required">*</span></label>
+                            <input type="text" name="country" value="Tanzania" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Number of Tables <span class="required">*</span></label>
+                            <select name="number_of_tables_range" required>
+                                <option value="">Select range</option>
+                                <option value="1-10">1–10 tables</option>
+                                <option value="11-20">11–20 tables</option>
+                                <option value="21-40">21–40 tables</option>
+                                <option value="41-60">41–60 tables</option>
+                                <option value="61-100">61–100 tables</option>
+                                <option value="100+">More than 100 tables</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Branches <span class="required">*</span></label>
+                            <select name="number_of_branches" required>
+                                <option value="">Select range</option>
+                                <option value="SINGLE">Single branch</option>
+                                <option value="2-5">2–5 branches</option>
+                                <option value="5+">More than 5 branches</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Services Required</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="full_system" id="s1"><label for="s1">Complete Restaurant Management System</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="qr_ordering" id="s2"><label for="s2">QR Code Ordering</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="kitchen_display" id="s3"><label for="s3">Kitchen Display System</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="pos" id="s4"><label for="s4">POS & Cashier Management</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="inventory" id="s5"><label for="s5">Inventory Management</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="loyalty" id="s6"><label for="s6">Customer Loyalty System</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="requested_services" value="multi_branch" id="s7"><label for="s7">Multi-Branch Management</label></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-nav">
+                    <button type="button" class="btn-form btn-form-back" onclick="window.location.href='{% url "welcome" %}'">Cancel</button>
+                    <button type="button" class="btn-form btn-form-next" onclick="nextStep(2)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: LOCATION -->
+            <div class="form-step" data-step="2">
+                <div class="form-content">
+                    <h2>Business Location</h2>
+                    <p class="step-desc">Where is your business located? We need this to plan site visits and installation.</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Region <span class="required">*</span></label>
+                            <input type="text" name="region" required placeholder="e.g. Dar es Salaam">
+                        </div>
+                        <div class="form-group">
+                            <label>City / District <span class="required">*</span></label>
+                            <input type="text" name="city" required placeholder="e.g. Kinondoni">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ward / Area</label>
+                            <input type="text" name="ward" placeholder="e.g. Mikocheni">
+                        </div>
+                        <div class="form-group">
+                            <label>Street / Road <span class="required">*</span></label>
+                            <input type="text" name="street" required placeholder="e.g. Ali Hassan Mwinyi Rd">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Building / Plot Number</label>
+                            <input type="text" name="building_or_plot_number" placeholder="e.g. Plot 123">
+                        </div>
+                        <div class="form-group">
+                            <label>Nearby Landmark <span class="required">*</span></label>
+                            <input type="text" name="nearby_landmark" required placeholder="e.g. Near Total Petrol Station">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Physical Address <span class="required">*</span></label>
+                        <textarea name="physical_address" required placeholder="Describe your exact location — street, building, floor, etc."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Google Maps Link (optional)</label>
+                        <input type="url" name="google_maps_url" placeholder="https://maps.google.com/...">
+                    </div>
+                </div>
+                <div class="form-nav">
+                    <button type="button" class="btn-form btn-form-back" onclick="prevStep(1)">Back</button>
+                    <button type="button" class="btn-form btn-form-next" onclick="nextStep(3)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: CONTACT -->
+            <div class="form-step" data-step="3">
+                <div class="form-content">
+                    <h2>Contact Person</h2>
+                    <p class="step-desc">Who should we contact about this installation request?</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name <span class="required">*</span></label>
+                            <input type="text" name="contact_full_name" required placeholder="e.g. John Mwenda">
+                        </div>
+                        <div class="form-group">
+                            <label>Position <span class="required">*</span></label>
+                            <select name="contact_position" required>
+                                <option value="">Select</option>
+                                <option value="OWNER">Owner</option>
+                                <option value="MANAGER">Manager</option>
+                                <option value="DIRECTOR">Director</option>
+                                <option value="REPRESENTATIVE">Authorized Representative</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Primary Phone <span class="required">*</span></label>
+                            <input type="tel" name="primary_phone" required placeholder="+255 712 345 678">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address <span class="required">*</span></label>
+                            <input type="email" name="email" required placeholder="owner@restaurant.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="whatsapp_same_as_primary" id="wa_same" onchange="toggleWhatsapp(this)">
+                            <label for="wa_same">WhatsApp number is the same as primary phone</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="wa_field" style="display: none;">
+                        <label>WhatsApp Number</label>
+                        <input type="tel" name="whatsapp_phone" placeholder="+255 712 345 678">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Alternative Phone</label>
+                            <input type="tel" name="alternative_phone" placeholder="Optional">
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred Contact Method <span class="required">*</span></label>
+                            <select name="preferred_contact_method" required>
+                                <option value="">Select</option>
+                                <option value="PHONE">Phone Call</option>
+                                <option value="WHATSAPP">WhatsApp</option>
+                                <option value="EMAIL">Email</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-nav">
+                    <button type="button" class="btn-form btn-form-back" onclick="prevStep(2)">Back</button>
+                    <button type="button" class="btn-form btn-form-next" onclick="nextStep(4)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: PREFERENCES -->
+            <div class="form-step" data-step="4">
+                <div class="form-content">
+                    <h2>Installation Preferences</h2>
+                    <p class="step-desc">Help us tailor the installation to your needs.</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Preferred Package <span class="required">*</span></label>
+                            <select name="preferred_package" required id="package_select">
+                                <option value="">Select</option>
+                                <option value="STARTER">Starter</option>
+                                <option value="PROFESSIONAL">Professional</option>
+                                <option value="PREMIUM">Premium</option>
+                                <option value="NOT_SURE">Not Sure – Recommend a Package</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Equipment Preference <span class="required">*</span></label>
+                            <select name="equipment_preference" required>
+                                <option value="">Select</option>
+                                <option value="SUPPLY">TanzaTech Supplies Equipment</option>
+                                <option value="EXISTING">I Already Have Equipment</option>
+                                <option value="ADVICE">Need Advice</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Preferred Installation Date</label>
+                            <input type="date" name="preferred_installation_date">
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred Contact Time</label>
+                            <select name="preferred_contact_time">
+                                <option value="">Any</option>
+                                <option value="MORNING">Morning</option>
+                                <option value="AFTERNOON">Afternoon</option>
+                                <option value="EVENING">Evening</option>
+                                <option value="FLEXIBLE">Flexible</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Requirements</label>
+                        <textarea name="additional_requirements" placeholder="Any special needs or questions?"></textarea>
+                    </div>
+                </div>
+                <div class="form-nav">
+                    <button type="button" class="btn-form btn-form-back" onclick="prevStep(3)">Back</button>
+                    <button type="button" class="btn-form btn-form-next" onclick="nextStep(5)">Review</button>
+                </div>
+            </div>
+
+            <!-- STEP 5: REVIEW -->
+            <div class="form-step" data-step="5">
+                <div class="form-content">
+                    <h2>Review & Submit</h2>
+                    <p class="step-desc">Please review your information before submitting.</p>
+
+                    <div id="review-content">
+                        <!-- Auto-generated by JS -->
+                    </div>
+
+                    <div class="form-group" style="margin-top: 24px;">
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="terms_accepted" id="t1" required>
+                                <label for="t1">I confirm the information is accurate and I accept the <a href="{% url 'terms' %}" target="_blank" style="color: var(--orange);">Terms & Conditions</a>.</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="privacy_acknowledged" id="t2" required>
+                                <label for="t2">I have read the <a href="{% url 'privacy' %}" target="_blank" style="color: var(--orange);">Privacy Policy</a>.</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="marketing_consent" id="t3">
+                                <label for="t3">Send me occasional product updates (optional)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-nav">
+                    <button type="button" class="btn-form btn-form-back" onclick="prevStep(4)">Back</button>
+                    <button type="submit" class="btn-form btn-form-submit" id="submit-btn">Submit Request</button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+const STEP_TITLES = {
+    1: 'Business Information',
+    2: 'Business Location',
+    3: 'Contact Person',
+    4: 'Preferences',
+    5: 'Review & Submit'
+};
+
+function nextStep(step) {
+    if (!validateStep(currentStep)) return;
+    showStep(step);
+}
+
+function prevStep(step) {
+    showStep(step);
+}
+
+function showStep(step) {
+    document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+    document.querySelector('.form-step[data-step="' + step + '"]').classList.add('active');
+
+    document.querySelectorAll('.progress-step').forEach(el => {
+        const s = parseInt(el.dataset.step);
+        el.classList.remove('active', 'completed');
+        if (s < step) el.classList.add('completed');
+        else if (s === step) el.classList.add('active');
+    });
+
+    document.getElementById('current-step-label').textContent = 'Step ' + step + ' of ' + TOTAL_STEPS;
+    document.getElementById('step-title').textContent = STEP_TITLES[step];
+
+    if (step === 5) buildReview();
+    currentStep = step;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateStep(step) {
+    const el = document.querySelector('.form-step[data-step="' + step + '"]');
+    const required = el.querySelectorAll('[required]');
+    let valid = true;
+    required.forEach(field => {
+        if (!field.value.trim()) {
+            field.style.borderColor = '#DC2626';
+            field.focus();
+            valid = false;
+        } else {
+            field.style.borderColor = '';
+        }
+    });
+    if (!valid) alert('Please fill in all required fields.');
+    return valid;
+}
+
+function buildReview() {
+    const form = document.getElementById('install-form');
+    const fd = new FormData(form);
+    const data = {};
+    fd.forEach((v, k) => { data[k] = v; });
+
+    const services = fd.getAll('requested_services').join(', ') || 'None selected';
+
+    const html = `
+        <div class="review-section">
+            <h4>Business</h4>
+            <div class="review-row"><span class="k">Name</span><span class="v">${data.business_name || '—'}</span></div>
+            <div class="review-row"><span class="k">Type</span><span class="v">${data.business_type || '—'}</span></div>
+            <div class="review-row"><span class="k">Country</span><span class="v">${data.country || '—'}</span></div>
+            <div class="review-row"><span class="k">Tables</span><span class="v">${data.number_of_tables_range || '—'}</span></div>
+            <div class="review-row"><span class="k">Branches</span><span class="v">${data.number_of_branches || '—'}</span></div>
+            <div class="review-row"><span class="k">Services</span><span class="v">${services}</span></div>
+        </div>
+        <div class="review-section">
+            <h4>Location</h4>
+            <div class="review-row"><span class="k">Region</span><span class="v">${data.region || '—'}</span></div>
+            <div class="review-row"><span class="k">City</span><span class="v">${data.city || '—'}</span></div>
+            <div class="review-row"><span class="k">Street</span><span class="v">${data.street || '—'}</span></div>
+            <div class="review-row"><span class="k">Landmark</span><span class="v">${data.nearby_landmark || '—'}</span></div>
+            <div class="review-row"><span class="k">Address</span><span class="v">${data.physical_address || '—'}</span></div>
+        </div>
+        <div class="review-section">
+            <h4>Contact</h4>
+            <div class="review-row"><span class="k">Name</span><span class="v">${data.contact_full_name || '—'}</span></div>
+            <div class="review-row"><span class="k">Position</span><span class="v">${data.contact_position || '—'}</span></div>
+            <div class="review-row"><span class="k">Phone</span><span class="v">${data.primary_phone || '—'}</span></div>
+            <div class="review-row"><span class="k">Email</span><span class="v">${data.email || '—'}</span></div>
+            <div class="review-row"><span class="k">Preferred Contact</span><span class="v">${data.preferred_contact_method || '—'}</span></div>
+        </div>
+        <div class="review-section">
+            <h4>Preferences</h4>
+            <div class="review-row"><span class="k">Package</span><span class="v">${data.preferred_package || '—'}</span></div>
+            <div class="review-row"><span class="k">Equipment</span><span class="v">${data.equipment_preference || '—'}</span></div>
+        </div>
+    `;
+    document.getElementById('review-content').innerHTML = html;
+}
+
+function toggleWhatsapp(checkbox) {
+    const field = document.getElementById('wa_field');
+    field.style.display = checkbox.checked ? 'none' : 'block';
+}
+
+async function handleSubmit(e) {
+    e.preventDefault();
+    const form = document.getElementById('install-form');
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    try {
+        const res = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'X-CSRFToken': form.querySelector('[name="csrfmiddlewaretoken"]').value }
+        });
+        const data = await res.json();
+        if (data.success) {
+            window.location.href = data.redirect_url;
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+            btn.disabled = false;
+            btn.textContent = 'Submit Request';
+        }
+    } catch (err) {
+        alert('Network error: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Submit Request';
+    }
+}
+
+// Pre-select package from URL
+const urlParams = new URLSearchParams(window.location.search);
+const preselectedPackage = urlParams.get('package');
+if (preselectedPackage) {
+    const select = document.getElementById('package_select');
+    if (select) select.value = preselectedPackage;
+}
+</script>
+
+{% endblock %}

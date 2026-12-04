@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 p = Path("core/views_customer_auth.py")
 content = '''"""Customer authentication views."""
 from django.shortcuts import render, redirect

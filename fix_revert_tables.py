@@ -1,4 +1,4 @@
-﻿"""Rudisha tables_view + table_print_qrs kuwa staff-only."""
+"""Rudisha tables_view + table_print_qrs kuwa staff-only."""
 import re
 from pathlib import Path
 

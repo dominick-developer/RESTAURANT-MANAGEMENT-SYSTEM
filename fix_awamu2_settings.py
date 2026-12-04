@@ -1,4 +1,4 @@
-﻿"""Awamu 2 - settings.py hardening. Idempotent."""
+"""Awamu 2 - settings.py hardening. Idempotent."""
 from pathlib import Path
 
 p = Path("config/settings.py")

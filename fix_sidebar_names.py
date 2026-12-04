@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 p = Path("templates/_sidebar.html")
 c = p.read_text(encoding="utf-8")

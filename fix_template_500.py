@@ -1,4 +1,4 @@
-﻿"""Safisha order_menu.html: ondoa duplicate {% if item.image %} na {% endif %} zisizohitajika."""
+"""Safisha order_menu.html: ondoa duplicate {% if item.image %} na {% endif %} zisizohitajika."""
 from pathlib import Path
 import re
 

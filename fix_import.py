@@ -1,4 +1,4 @@
-﻿"""Ongeza from django_ratelimit.decorators import ratelimit."""
+"""Ongeza from django_ratelimit.decorators import ratelimit."""
 from pathlib import Path
 
 p = Path("core/views.py")

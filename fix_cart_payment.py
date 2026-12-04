@@ -1,4 +1,4 @@
-﻿"""Ongeza chaguo la Pay Now na Pay Later kwenye order_cart.html."""
+"""Ongeza chaguo la Pay Now na Pay Later kwenye order_cart.html."""
 from pathlib import Path
 import re
 

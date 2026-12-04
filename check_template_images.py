@@ -1,4 +1,4 @@
-﻿"""Hakikisha order_menu.html inasoma picha halisi kutoka Cloudinary."""
+"""Hakikisha order_menu.html inasoma picha halisi kutoka Cloudinary."""
 from pathlib import Path
 
 p = Path("templates/core/order_menu.html")

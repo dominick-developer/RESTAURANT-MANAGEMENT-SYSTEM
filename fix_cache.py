@@ -1,4 +1,4 @@
-﻿"""Badilisha LocMemCache -> DatabaseCache (shared across workers)."""
+"""Badilisha LocMemCache -> DatabaseCache (shared across workers)."""
 from pathlib import Path
 import re
 

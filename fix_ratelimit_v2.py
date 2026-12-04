@@ -1,4 +1,4 @@
-﻿"""Ongeza @ratelimit kwenye views 3 - bila regex lookbehind."""
+"""Ongeza @ratelimit kwenye views 3 - bila regex lookbehind."""
 from pathlib import Path
 
 p = Path("core/views.py")

@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 # Exact strings kutoka kwenye picha uliyotuma
 FIXES = {

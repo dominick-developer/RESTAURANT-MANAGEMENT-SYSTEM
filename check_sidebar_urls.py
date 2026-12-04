@@ -1,4 +1,4 @@
-﻿"""Kagua kila url name inayotajwa kwenye _sidebar.html vs urls.py."""
+"""Kagua kila url name inayotajwa kwenye _sidebar.html vs urls.py."""
 import os, django, re
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()

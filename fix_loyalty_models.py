@@ -1,4 +1,4 @@
-﻿"""Ongeza models za Loyalty, PWA na Promo Settings."""
+"""Ongeza models za Loyalty, PWA na Promo Settings."""
 from pathlib import Path
 
 p = Path("core/models.py")

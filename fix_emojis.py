@@ -1,4 +1,4 @@
-﻿"""Scan + fix mojibake emojis. Run: python fix_emojis.py --dry-run"""
+"""Scan + fix mojibake emojis. Run: python fix_emojis.py --dry-run"""
 import sys
 from pathlib import Path
 

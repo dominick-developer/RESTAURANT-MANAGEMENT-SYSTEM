@@ -1,4 +1,4 @@
-﻿import ftfy
+import ftfy
 from pathlib import Path
 
 folders = ["core", "templates", "config"]

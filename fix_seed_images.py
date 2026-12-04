@@ -1,4 +1,4 @@
-﻿"""Sasisha seed_demo ili kupakua picha halisi za chakula na kuziweka Cloudinary."""
+"""Sasisha seed_demo ili kupakua picha halisi za chakula na kuziweka Cloudinary."""
 from pathlib import Path
 
 p = Path("core/management/commands/seed_demo.py")

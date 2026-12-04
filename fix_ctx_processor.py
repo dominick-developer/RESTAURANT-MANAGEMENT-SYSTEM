@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 p = Path("config/settings.py")
 c = p.read_text(encoding="utf-8")
 

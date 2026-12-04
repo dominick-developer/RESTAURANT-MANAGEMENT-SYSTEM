@@ -1,4 +1,4 @@
-﻿"""Rekebisha order_checkout view kushughulikia Pay Now na Pay Later."""
+"""Rekebisha order_checkout view kushughulikia Pay Now na Pay Later."""
 from pathlib import Path
 import re
 

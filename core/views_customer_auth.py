@@ -29,6 +29,7 @@ def customer_register(request):
                 phone=phone, password=password, full_name=full_name, email=email,
             )
             login(request, acc, backend="core.auth_backends.MultiModelBackend")
+            request.session["_auth_user_type"] = "customer"
             messages.success(request, f"Karibu {acc.full_name}!")
             return redirect("customer_profile")
 
@@ -37,21 +38,46 @@ def customer_register(request):
 
 @require_http_methods(["GET", "POST"])
 def customer_login(request):
+    from .models import CustomerAccount
+
+    # Already logged in → dashboard
     if request.user.is_authenticated and isinstance(request.user, CustomerAccount):
-        return redirect("customer_profile")
+        next_url = request.GET.get("next", "/app/dashboard/")
+        if not next_url.startswith("/"):
+            next_url = "/app/dashboard/"
+        return redirect(next_url)
 
     if request.method == "POST":
-        phone = request.POST.get("phone", "").strip()
+        phone = request.POST.get("phone", "").strip()  # username OR phone OR email
         password = request.POST.get("password", "")
+        next_url = request.POST.get("next", "") or request.GET.get("next", "")
+
         acc = authenticate(request, username=phone, password=password)
         if acc is not None and isinstance(acc, CustomerAccount):
             login(request, acc, backend="core.auth_backends.MultiModelBackend")
+
+            # Sync preference
+            from .models import CustomerPreference
+            if not request.session.session_key:
+                request.session.create()
+            CustomerPreference.objects.update_or_create(
+                session_key=request.session.session_key,
+                defaults={
+                    "full_name": acc.full_name,
+                    "phone": acc.phone or "",
+                    "language": acc.language or "sw",
+                },
+            )
+
             messages.success(request, f"Karibu tena {acc.full_name}!")
-            return redirect("customer_profile")
+            if next_url and next_url.startswith("/"):
+                return redirect(next_url)
+            return redirect("customer_app:dashboard")
         else:
-            messages.error(request, "Namba au password si sahihi.")
+            messages.error(request, "Jina la kuingia au neno la siri si sahihi.")
 
     return render(request, "core/customer/login.html")
+
 
 
 @require_http_methods(["GET", "POST"])

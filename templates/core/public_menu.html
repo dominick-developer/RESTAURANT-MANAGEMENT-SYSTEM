@@ -1,34 +1,67 @@
-{% extends "base.html" %}
-{% block title %}{{ restaurant.name }} &#8211; Menyu{% endblock %}
-{% block body %}
-<div class="max-w-2xl mx-auto bg-white min-h-screen shadow-lg">
-    <div class="brand-navy text-white p-6">
-        <h1 class="text-2xl font-bold">{{ restaurant.name }}</h1>
-        <p class="text-sm text-white/80">{{ restaurant.description|default:"Karibu!" }}</p>
-        <p class="text-xs text-white/60 mt-1">&#128222; {{ restaurant.phone }}</p>
-    </div>
-    <div class="p-4">
-        {% for cat in categories %}
-        <div class="mb-6">
-            <h2 class="text-lg font-bold text-navy mb-3 border-b pb-2">{{ cat.name_en }}</h2>
-            <div class="space-y-3">
-                {% for item in cat.items.all %}
-                {% if item.active and item.availability == 'AVAILABLE' %}
-                <div class="bg-gray-50 rounded-lg p-3 flex justify-between">
-                    <div>
-                        <p class="font-semibold">{{ item.name_en }}</p>
-                        {% if item.description_en %}<p class="text-xs text-gray-500">{{ item.description_en|truncatechars:60 }}</p>{% endif %}
-                    </div>
-                    <p class="font-bold text-orange whitespace-nowrap">TZS {{ item.price|floatformat:0 }}</p>
-                </div>
-                {% endif %}
-                {% endfor %}
-            </div>
-        </div>
-        {% empty %}
-        <div class="text-center text-gray-400 py-12">Menyu haipo bado.</div>
-        {% endfor %}
-    </div>
-    <div class="text-center text-xs text-gray-400 py-4">Powered by MDS Restaurant Manager</div>
-</div>
+{% extends "base.html" %}
+
+{% block title %}{{ restaurant.name }} &#8211; Menyu{% endblock %}
+
+{% block body %}
+
+<div class="max-w-2xl mx-auto bg-white min-h-screen shadow-lg">
+
+    <div class="brand-navy text-white p-6">
+
+        <h1 class="text-2xl font-bold">{{ restaurant.name }}</h1>
+
+        <p class="text-sm text-white/80">{{ restaurant.description|default:"Karibu!" }}</p>
+
+        <p class="text-xs text-white/60 mt-1">&#128222; {{ restaurant.phone }}</p>
+
+    </div>
+
+    <div class="p-4">
+
+        {% for cat in categories %}
+
+        <div class="mb-6">
+
+            <h2 class="text-lg font-bold text-navy mb-3 border-b pb-2">{{ cat.name_en }}</h2>
+
+            <div class="space-y-3">
+
+                {% for item in cat.items.all %}
+
+                {% if item.active and item.availability == 'AVAILABLE' %}
+
+                <div class="bg-gray-50 rounded-lg p-3 flex justify-between">
+
+                    <div>
+
+                        <p class="font-semibold">{{ item.name_en }}</p>
+
+                        {% if item.description_en %}<p class="text-xs text-gray-500">{{ item.description_en|truncatechars:60 }}</p>{% endif %}
+
+                    </div>
+
+                    <p class="font-bold text-orange whitespace-nowrap">TZS {{ item.price|floatformat:0 }}</p>
+
+                </div>
+
+                {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center text-gray-400 py-12">Menyu haipo bado.</div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="text-center text-xs text-gray-400 py-4">Powered by TanzaTech Restaurant Manager</div>
+
+</div>
+
 {% endblock %}

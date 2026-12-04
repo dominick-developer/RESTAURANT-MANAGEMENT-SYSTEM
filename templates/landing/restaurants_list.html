@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Our Restaurants ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ TanzaTech Solutions{% endblock %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=2">
+
+<div class="landing-body">
+    <div class="restaurants-page">
+
+        <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â HERO ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
+        <section class="restaurants-hero">
+            <div class="restaurants-hero-inner">
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(244,119,33,0.15); border: 1px solid rgba(244,119,33,0.4); padding: 8px 18px; border-radius: 30px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #FFB87A; margin-bottom: 20px;">
+                    <span style="width: 8px; height: 8px; background: #22C55E; border-radius: 50%; box-shadow: 0 0 12px #22C55E; display: inline-block;"></span>
+                    Live Restaurants
+                </div>
+                <h1>Restaurants Powered by TanzaTech</h1>
+                <p>Discover the restaurants, cafÃƒÆ’Ã‚Â©s and food businesses using our platform every day. Scan, order and enjoy.</p>
+            </div>
+        </section>
+
+        <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â LIST ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
+        <div class="restaurants-container">
+            {% if restaurants %}
+                <div style="margin-bottom: 24px; text-align: center;">
+                    <p style="font-size: 14px; color: var(--gray-500); font-weight: 600;">
+                        {{ total }} restaurant{{ total|pluralize:"s" }} found
+                    </p>
+                </div>
+
+                <div class="restaurants-grid">
+                    {% for r in restaurants %}
+                    <div class="restaurant-tile">
+                        <div class="restaurant-tile-image">
+                            {% if r.logo %}
+                                <img src="{{ r.logo.url }}" alt="{{ r.name }}">
+                            {% else %}
+                                <span>&#127869;</span>
+                            {% endif %}
+                            <div class="restaurant-tile-badge">Active</div>
+                        </div>
+                        <div class="restaurant-tile-body">
+                            <div class="restaurant-tile-category">{{ r.get_category_display }}</div>
+                            <h3>{{ r.name }}</h3>
+                            <p class="restaurant-tile-location">
+                                <span>&#128205;</span> {{ r.region }}{% if r.district %}, {{ r.district }}{% endif %}
+                            </p>
+                            <div class="restaurant-tile-footer">
+                                {% if r.has_public_menu %}
+                                    <a href="{% url 'public_menu' r.id %}" class="restaurant-tile-menu-link" target="_blank">
+                                        View Menu &#8594;
+                                    </a>
+                                {% else %}
+                                    <span class="restaurant-tile-no-menu">Menu coming soon</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="restaurants-empty">
+                    <div class="restaurants-empty-icon">&#127869;</div>
+                    <h2>No restaurants yet</h2>
+                    <p>We are onboarding restaurants across Tanzania. If you're a restaurant owner, request installation to be listed here.</p>
+                    <a href="{% url 'request_installation' %}" class="restaurants-empty-cta">
+                        &#128640; Request Installation
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â BOTTOM CTA ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
+        <div style="max-width: 1200px; margin: 80px auto 0; padding: 0 20px; text-align: center;">
+            <div style="background: white; border-radius: 24px; padding: 48px 32px; box-shadow: 0 8px 32px rgba(0,0,0,0.06);">
+                <h2 style="font-size: 28px; font-weight: 900; color: var(--navy); margin: 0 0 12px 0;">Want your restaurant listed here?</h2>
+                <p style="font-size: 16px; color: var(--gray-500); margin: 0 0 24px 0; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    Join restaurants across Tanzania using TanzaTech Solutions to serve customers better.
+                </p>
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <a href="{% url 'request_installation' %}" style="background: var(--orange); color: white; padding: 14px 28px; border-radius: 12px; font-weight: 800; font-size: 14px; text-decoration: none; box-shadow: 0 8px 20px rgba(244,119,33,0.3);">
+                        Request Installation
+                    </a>
+                    <a href="{% url 'welcome' %}" style="background: white; color: var(--navy); padding: 14px 28px; border-radius: 12px; font-weight: 800; font-size: 14px; text-decoration: none; border: 2px solid var(--gray-200);">
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

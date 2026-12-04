@@ -1,4 +1,4 @@
-﻿"""Fix broken menu image tags: add if guard + emoji fallback."""
+"""Fix broken menu image tags: add if guard + emoji fallback."""
 import re
 from pathlib import Path
 

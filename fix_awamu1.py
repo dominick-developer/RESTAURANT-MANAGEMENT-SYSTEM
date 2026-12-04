@@ -1,4 +1,4 @@
-﻿"""Awamu 1 - production blockers. Idempotent (unaweza kuirudia)."""
+"""Awamu 1 - production blockers. Idempotent (unaweza kuirudia)."""
 from pathlib import Path
 
 BASE = Path.cwd()

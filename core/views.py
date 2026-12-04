@@ -54,7 +54,8 @@ class LoginView(BaseLoginView):
 
 def home(request):
     if not request.user.is_authenticated:
-        return redirect("login")
+        from .landing_views import landing_page
+        return landing_page(request)
     if getattr(request.user, "is_platform_admin", False):
         return redirect("platform_dashboard")
     return redirect("dashboard")

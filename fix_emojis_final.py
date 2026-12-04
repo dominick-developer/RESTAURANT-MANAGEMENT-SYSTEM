@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 FIXES = {"ðŸ‘‹": "👋", "Â·": "·", "ðŸ’°": "💰", "â†‘": "↑", "ðŸ§¾": "🧾", "ðŸª‘": "🪑", "ðŸ“Š": "📊", "ðŸ“‹": "📋", "ðŸ½ï¸": "🍽️", "ðŸ‘¨â€ðŸ³": "👨‍🍳", "ðŸ“ˆ": "📈"}
 for p in [Path("templates/core/dashboard.html"), Path("templates/base.html"), Path("templates/core/platform/dashboard.html")]:
     if p.exists():

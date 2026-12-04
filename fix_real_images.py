@@ -1,4 +1,4 @@
-﻿"""Sasisha seed_demo ili kuvuta picha halisi kwa nguvu kwa kutumia requests."""
+"""Sasisha seed_demo ili kuvuta picha halisi kwa nguvu kwa kutumia requests."""
 from pathlib import Path
 
 p = Path("core/management/commands/seed_demo.py")

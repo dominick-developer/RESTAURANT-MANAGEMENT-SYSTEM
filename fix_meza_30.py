@@ -1,4 +1,4 @@
-﻿"""Update seed_demo for 30 tables + clean legacy."""
+"""Update seed_demo for 30 tables + clean legacy."""
 from pathlib import Path
 
 p = Path("core/management/commands/seed_demo.py")

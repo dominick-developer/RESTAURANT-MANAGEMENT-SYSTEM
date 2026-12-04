@@ -1,4 +1,4 @@
-﻿"""Awamu 2 - make admin path configurable via settings.ADMIN_PATH."""
+"""Awamu 2 - make admin path configurable via settings.ADMIN_PATH."""
 from pathlib import Path
 
 p = Path("config/urls.py")

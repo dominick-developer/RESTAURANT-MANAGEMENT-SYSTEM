@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 p = Path("templates/core/customer/register.html")
 p.write_text('''{% extends "base.html" %}
 {% block title %}Jisajili — {{ block.super }}{% endblock %}

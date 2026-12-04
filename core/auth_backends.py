@@ -1,5 +1,6 @@
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from .models import CustomerAccount
 
 
@@ -41,12 +42,19 @@ class MultiModelBackend(ModelBackend):
         return None
 
     def get_user(self, user_id):
+        """Return correct user instance.
+        CustomerAccount now uses UUID → no collision with User's integer PK.
+        """
         User = get_user_model()
-        try:
-            return User.objects.get(pk=user_id)
-        except User.DoesNotExist:
-            pass
+
+        # Try CustomerAccount first (UUID → will raise ValidationError for int IDs)
         try:
             return CustomerAccount.objects.get(pk=user_id)
-        except CustomerAccount.DoesNotExist:
+        except (CustomerAccount.DoesNotExist, ValueError, ValidationError):
+            pass
+
+        # Fallback to staff User (integer PK)
+        try:
+            return User.objects.get(pk=user_id)
+        except (User.DoesNotExist, ValueError, ValidationError):
             return None

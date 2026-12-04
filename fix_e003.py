@@ -1,4 +1,4 @@
-﻿"""Add E003 to silenced checks."""
+"""Add E003 to silenced checks."""
 from pathlib import Path
 import re
 

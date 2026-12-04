@@ -1,4 +1,4 @@
-﻿"""Fix order_menu.html: guard logos na picha zisivunje ukurasa."""
+"""Fix order_menu.html: guard logos na picha zisivunje ukurasa."""
 from pathlib import Path
 
 p = Path("templates/core/order_menu.html")

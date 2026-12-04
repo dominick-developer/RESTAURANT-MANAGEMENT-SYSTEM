@@ -1,4 +1,4 @@
-﻿"""Fanya /tables/ na /tables/qrs/ kuwa public - robust kwa indentation yoyote."""
+"""Fanya /tables/ na /tables/qrs/ kuwa public - robust kwa indentation yoyote."""
 import re
 from pathlib import Path
 

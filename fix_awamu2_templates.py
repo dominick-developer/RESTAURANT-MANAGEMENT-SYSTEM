@@ -1,4 +1,4 @@
-﻿"""Awamu 2 - branded error templates (self-contained, no auth needed)."""
+"""Awamu 2 - branded error templates (self-contained, no auth needed)."""
 from pathlib import Path
 
 TPL = Path("templates")

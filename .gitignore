@@ -2,7 +2,14 @@
 __pycache__/
 *.py[cod]
 *.pyo
+*.pyd
 .Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
 
 # ═══ Django ═══
 *.sqlite3
@@ -12,6 +19,8 @@ local_settings.py
 .env
 .env.*
 !.env.example
+.env.production
+.env.development
 
 # ═══ Static & Media ═══
 staticfiles/
@@ -21,46 +30,51 @@ media/
 *.png
 *.gif
 *.webp
+*.mp4
+*.pdf
 !static/pwa/icons/*.png
+!static/css/*.css
+!static/img/*.jpg
+!static/img/*.png
 
-# ═══ Virtual env ═══
+# ═══ Virtual Env ═══
 .venv/
 venv/
 env/
 ENV/
+virtualenv/
 
-# ═══ IDE / OS ═══
+# ═══ IDE ═══
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-*
+
+# ═══ OS ═══
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# ═══ Backups ═══
-*.bak
-*.backup
-*.bak_*
+# ═══ Backups & temp ═══
 backups/
 backups_*/
+*.bak
+*.backup
+*.tmp
+~*
 
-# ═══ Dev scripts (ROOT only - doesn't touch core/ or templates/) ═══
-/_*.py
-/add_*.py
-/apply_*.py
-/create_*.py
-/ensure_*.py
-/fix_*.py
-/manual_*.py
-/redesign_*.py
-/show_*.py
-/unify_*.py
-/update_*.py
-/verify_*.py
-system_snapshot.txt
-deploy_check.txt
-
-# ═══ Test outputs ═══
-.pytest_cache/
+# ═══ Test & Coverage ═══
 .coverage
 htmlcov/
+.pytest_cache/
+.tox/
+
+# ═══ Node (if any) ═══
+node_modules/
+npm-debug.log*
+yarn-error.log
+
+# ═══ Deployment ═══
+*.pid
+*.pid.lock

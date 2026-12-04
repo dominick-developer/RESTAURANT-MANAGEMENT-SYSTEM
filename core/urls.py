@@ -1,10 +1,12 @@
-﻿from django.urls import path, include
+from django.urls import path, include
 from django.contrib.auth.decorators import login_required
 from . import views, views_credibility
 from . import views_customer
 from . import platform_views
 from . import api_views
 from . import payment_views
+from . import legal_views
+from . import landing_views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -142,4 +144,21 @@ urlpatterns = [
     path("r/<uuid:restaurant_id>/credibility/", views_credibility.restaurant_credibility, name="restaurant_credibility"),
     path("r/<uuid:restaurant_id>/leaderboard/", views_credibility.staff_leaderboard, name="staff_leaderboard"),
     path("r/<uuid:restaurant_id>/rewards/", views_credibility.reward_distribution, name="reward_distribution"),
+    # ═══ LEGAL PAGES ═══
+    path("terms/", legal_views.terms_view, name="terms"),
+    path("privacy/", legal_views.privacy_view, name="privacy"),
+    path("accept-terms/", legal_views.accept_terms_view, name="accept_terms"),
+    # === LANDING PAGE ===
+    path("welcome/", landing_views.landing_page, name="welcome"),
+    path("request-installation/", landing_views.request_installation, name="request_installation"),
+    path("request-installation/success/", landing_views.request_installation_success, name="request_installation_success"),
+    path("request-demo/", landing_views.request_demo, name="request_demo"),
+    path("request-demo/success/", landing_views.request_demo_success, name="request_demo_success"),
+
+    # === ADMIN REQUEST MANAGEMENT ===
+    path("platform/installation-requests/", landing_views.admin_installation_requests, name="admin_installation_requests"),
+    path("platform/installation-requests/<int:request_id>/", landing_views.admin_installation_request_detail, name="admin_installation_request_detail"),
+    path("platform/installation-requests/<int:request_id>/convert/", landing_views.admin_convert_to_restaurant, name="admin_convert_to_restaurant"),
+    path("platform/demo-requests/", landing_views.admin_demo_requests, name="admin_demo_requests"),
+    path("restaurants/", landing_views.restaurants_list, name="restaurants_list"),
 ]

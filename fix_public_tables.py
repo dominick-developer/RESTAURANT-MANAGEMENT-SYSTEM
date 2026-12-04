@@ -1,4 +1,4 @@
-﻿"""Ondoa @login_required kwenye tables_view na table_print_qrs."""
+"""Ondoa @login_required kwenye tables_view na table_print_qrs."""
 from pathlib import Path
 
 p = Path("core/views.py")

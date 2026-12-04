@@ -1,4 +1,4 @@
-﻿"""Badilisha DatabaseCache -> LocMemCache (free tier friendly)."""
+"""Badilisha DatabaseCache -> LocMemCache (free tier friendly)."""
 import re
 from pathlib import Path
 

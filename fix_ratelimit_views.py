@@ -1,4 +1,4 @@
-﻿"""Ongeza @ratelimit kwenye login, order_checkout, order_add."""
+"""Ongeza @ratelimit kwenye login, order_checkout, order_add."""
 import re
 from pathlib import Path
 

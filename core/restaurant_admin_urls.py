@@ -1,4 +1,4 @@
-﻿from django.urls import path
+from django.urls import path
 from core import views_restaurant_admin
 
 app_name = "restaurant_admin"

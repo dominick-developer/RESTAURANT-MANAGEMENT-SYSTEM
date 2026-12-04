@@ -1,4 +1,4 @@
-﻿"""Awamu 2 - remove duplicate get_success_url in LoginView."""
+"""Awamu 2 - remove duplicate get_success_url in LoginView."""
 from pathlib import Path
 
 p = Path("core/views.py")

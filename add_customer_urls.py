@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 p = Path("core/customer_urls.py")
 content = '''from django.urls import path
 from . import views_customer_auth as auth

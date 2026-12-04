@@ -1,4 +1,4 @@
-﻿"""Ongeza django_ratelimit + cache settings."""
+"""Ongeza django_ratelimit + cache settings."""
 from pathlib import Path
 
 p = Path("config/settings.py")

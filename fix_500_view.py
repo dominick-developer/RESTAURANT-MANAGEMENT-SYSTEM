@@ -1,4 +1,4 @@
-﻿"""Ongeza kinga kwenye order_menu view dhidi ya 500."""
+"""Ongeza kinga kwenye order_menu view dhidi ya 500."""
 from pathlib import Path
 import re
 

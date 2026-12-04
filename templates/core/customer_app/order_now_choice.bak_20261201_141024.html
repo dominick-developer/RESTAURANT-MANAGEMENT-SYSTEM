@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f97316"><title>Agiza — MDS App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#f9fafb;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}</style>
+</head><body class="pb-10">
+
+{% include "core/customer_app/partials/_sidebar.html" %}
+<div class="main-wrapper min-h-screen">
+  <section class="bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 text-white px-5 lg:px-10 pt-8 lg:pt-14 pb-12 rounded-b-[2.5rem] lg:rounded-b-none shadow-xl">
+    <div class="max-w-3xl">
+      <a href="{% url 'customer_app:dashboard' %}" class="inline-flex items-center gap-2 bg-white/20 px-3 py-2 rounded-full mb-3 hover:bg-white/30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        <span class="text-sm font-bold">Nyumbani</span>
+      </a>
+      <h1 class="text-4xl lg:text-6xl font-black">Agiza Sasa</h1>
+      <p class="text-orange-100 text-lg lg:text-2xl mt-2">Chagua jinsi unataka kula leo</p>
+    </div>
+  </section>
+  <main class="max-w-3xl mx-auto px-4 lg:px-10 -mt-6 relative z-10 pb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <a href="{% url 'customer_app:queue_pick' %}" class="bg-white rounded-3xl shadow-lg p-8 lg:p-10 flex flex-col items-center text-center hover:shadow-xl transition">
+        <div class="w-24 h-24 lg:w-28 lg:h-28 rounded-3xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-5xl shadow-lg mb-5">⏳</div>
+        <p class="font-black text-gray-900 text-2xl lg:text-3xl">Wahi Foleni</p>
+        <p class="text-base text-gray-500 mt-2">Shikilia nafasi dakika 15 kwenye mgahawa</p>
+        <span class="mt-4 bg-purple-100 text-purple-700 font-bold px-4 py-2 rounded-full text-sm">⏱️ 15 min hold</span>
+      </a>
+      <a href="{% url 'customer_app:delivery_setup' %}" class="bg-white rounded-3xl shadow-lg p-8 lg:p-10 flex flex-col items-center text-center hover:shadow-xl transition">
+        <div class="w-24 h-24 lg:w-28 lg:h-28 rounded-3xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-5xl shadow-lg mb-5">🛵</div>
+        <p class="font-black text-gray-900 text-2xl lg:text-3xl">Delivery</p>
+        <p class="text-base text-gray-500 mt-2">Agiza chakula kikuletewe nyumbani</p>
+        <span class="mt-4 bg-green-100 text-green-700 font-bold px-4 py-2 rounded-full text-sm">🎁 + Points</span>
+      </a>
+    </div>
+  </main>
+</div>
+</body></html>

@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 Path("core/views_customer_auth.py").write_text('''"""Customer authentication views."""
 from django.shortcuts import render, redirect
 from django.contrib import messages

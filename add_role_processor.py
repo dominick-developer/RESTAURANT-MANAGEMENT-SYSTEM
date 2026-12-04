@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 p = Path("core/context_processors.py")
 c = p.read_text(encoding="utf-8") if p.exists() else ""
 

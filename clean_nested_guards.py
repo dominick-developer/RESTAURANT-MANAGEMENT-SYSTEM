@@ -1,4 +1,4 @@
-﻿"""Ondoa nested duplicate {% if X.image %} guards."""
+"""Ondoa nested duplicate {% if X.image %} guards."""
 import re
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-﻿"""Rekebisha order_menu view iwe imara dhidi ya 500 errors."""
+"""Rekebisha order_menu view iwe imara dhidi ya 500 errors."""
 from pathlib import Path
 import re
 

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} – TanzaTech Solutions{% endblock %}
+{% block body %}
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/legal.css' %}?v=3">
+
+<div class="legal-wrapper">
+
+    <!-- ═══ HERO ═══ -->
+    <div class="legal-hero">
+        <div class="legal-hero-inner">
+            <div class="legal-badge">Documento Rasmi</div>
+            <h1>{{ title }}</h1>
+            <p class="subtitle">{{ subtitle }}</p>
+            <div class="legal-meta-row">
+                <div class="legal-meta-chip">📄 Toleo <strong>{{ version }}</strong></div>
+                <div class="legal-meta-chip">🏢 <strong>TanzaTech Solutions</strong></div>
+                <div class="legal-meta-chip">🇹🇿 Tanzania</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ TOOLBAR ═══ -->
+    <div class="legal-toolbar">
+        <div class="legal-toolbar-inner">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{% url 'home' %}" class="legal-btn legal-btn-ghost">← Rudi</a>
+                {% if is_terms %}
+                <a href="{% url 'privacy' %}" class="legal-btn legal-btn-ghost">🔒 Sera ya Faragha</a>
+                {% else %}
+                <a href="{% url 'terms' %}" class="legal-btn legal-btn-ghost">📋 Masharti</a>
+                {% endif %}
+            </div>
+            <button onclick="window.print()" class="legal-btn legal-btn-primary">
+                🖨️ Chapisha / Pakua PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ MAIN ═══ -->
+    <div class="legal-main">
+
+        <!-- TOC -->
+        {% if sections %}
+        <aside class="legal-toc" id="toc">
+            <h3 class="legal-toc-title">Yaliyomo</h3>
+            <ul class="legal-toc-list" id="toc-list">
+                {% for section in sections %}
+                <li>
+                    <a href="#section-{{ section.num }}" data-target="section-{{ section.num }}">
+                        <span class="toc-num">{{ section.num }}</span>
+                        <span>{{ section.title }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
+        {% endif %}
+
+        <!-- Article -->
+        <div class="legal-article">
+
+            <!-- Doc header -->
+            <div class="legal-doc-header">
+                <h1>{{ title }}</h1>
+                <p class="subhead">{{ subtitle }} – TanzaTech Solutions Restaurant &amp; Café Manager</p>
+                <div class="legal-doc-meta">
+                    <div class="legal-doc-meta-item">Toleo<strong>{{ version }}</strong></div>
+                    <div class="legal-doc-meta-item">Imesasishwa<strong>03 December 2026</strong></div>
+                    <div class="legal-doc-meta-item">Sehemu<strong>{{ sections|length }}</strong></div>
+                </div>
+            </div>
+
+            <!-- Sections -->
+            {% for section in sections %}
+            <div class="legal-section" id="section-{{ section.num }}">
+                <div class="legal-section-heading">
+                    <div class="legal-section-num">{{ section.num }}</div>
+                    <h2>{{ section.title }}</h2>
+                </div>
+                <div class="legal-section-body">
+                    {{ section.html|safe }}
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- ═══ FOOTER ═══ -->
+    <div class="legal-footer">
+        <div class="legal-footer-inner">
+            <div class="brand">TanzaTech <span>Solutions</span></div>
+            <p>Restaurant &amp; Café Manager</p>
+            <div class="divider"></div>
+            <p>© 2026 TanzaTech Solutions · Version {{ version }}</p>
+            <p style="margin-top: 12px;">
+                <a href="{% url 'terms' %}">Masharti</a> ·
+                <a href="{% url 'privacy' %}">Faragha</a> ·
+                <a href="https://tanzatech.vercel.app">Website</a>
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<button class="legal-back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Juu">↑</button>
+
+<script>
+document.querySelectorAll('.legal-toc-list a').forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.getElementById(link.dataset.target);
+        if (target) window.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' });
+    });
+});
+
+const sections = document.querySelectorAll('.legal-section');
+const tocLinks = document.querySelectorAll('.legal-toc-list a');
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.legal-toc-list a[data-target="${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-100px 0px -60% 0px' });
+sections.forEach(s => observer.observe(s));
+
+const backTop = document.getElementById('backTop');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 400) backTop.classList.add('show');
+    else backTop.classList.remove('show');
+});
+</script>
+
+{% endblock %}

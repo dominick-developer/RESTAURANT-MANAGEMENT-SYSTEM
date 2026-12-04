@@ -1,4 +1,4 @@
-﻿"""Safisha order_menu.html - hakikisha hakuna nested if zilizovunjika."""
+"""Safisha order_menu.html - hakikisha hakuna nested if zilizovunjika."""
 from pathlib import Path
 import re
 

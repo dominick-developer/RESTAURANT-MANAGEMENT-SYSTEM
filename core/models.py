@@ -29,6 +29,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     is_platform_admin = models.BooleanField(default=False)
+
+    # TanzaTech Terms & Privacy acceptance
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    terms_version = models.CharField(max_length=20, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = UserManager()
@@ -840,6 +844,7 @@ class CustomerAccountManager(BaseUserManager):
 
 class CustomerAccount(AbstractBaseUser):
     """Global customer account (across all restaurants)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     username = models.CharField(max_length=150, unique=True, null=True, blank=True, db_index=True)
     phone = models.CharField(max_length=20, unique=True, blank=True, null=True, db_index=True)
     email = models.EmailField(blank=True)
@@ -1044,3 +1049,226 @@ class StaffPerformance(models.Model):
 
     def __str__(self):
         return f"{self.employee.user.full_name} ({self.period_type}): {self.avg_staff_service}/5"
+
+
+# ═══════════════════════════════════════════════════════════════
+# LANDING PAGE & INSTALLATION REQUESTS
+# ═══════════════════════════════════════════════════════════════
+
+class InstallationRequest(models.Model):
+    BUSINESS_TYPES = [
+        ("RESTAURANT", "Restaurant"),
+        ("CAFE", "Cafe"),
+        ("HOTEL_RESTAURANT", "Hotel Restaurant"),
+        ("FAST_FOOD", "Fast Food"),
+        ("BAR_RESTAURANT", "Bar & Restaurant"),
+        ("BAKERY", "Bakery"),
+        ("OTHER", "Other"),
+    ]
+    TABLE_RANGES = [
+        ("1-10", "1-10 tables"),
+        ("11-20", "11-20 tables"),
+        ("21-40", "21-40 tables"),
+        ("41-60", "41-60 tables"),
+        ("61-100", "61-100 tables"),
+        ("100+", "More than 100 tables"),
+    ]
+    BRANCH_RANGES = [
+        ("SINGLE", "Single branch"),
+        ("2-5", "2-5 branches"),
+        ("5+", "More than 5 branches"),
+    ]
+    POSITIONS = [
+        ("OWNER", "Owner"),
+        ("MANAGER", "Manager"),
+        ("DIRECTOR", "Director"),
+        ("REPRESENTATIVE", "Authorized Representative"),
+        ("OTHER", "Other"),
+    ]
+    CONTACT_METHODS = [
+        ("PHONE", "Phone Call"),
+        ("WHATSAPP", "WhatsApp"),
+        ("EMAIL", "Email"),
+    ]
+    PACKAGES = [
+        ("STARTER", "Starter"),
+        ("PROFESSIONAL", "Professional"),
+        ("PREMIUM", "Premium"),
+        ("NOT_SURE", "Not Sure - Recommend"),
+    ]
+    EQUIPMENT_PREFS = [
+        ("SUPPLY", "TanzaTech Supplies Equipment"),
+        ("EXISTING", "I Have Equipment"),
+        ("ADVICE", "Need Advice"),
+    ]
+    CONTACT_TIMES = [
+        ("MORNING", "Morning"),
+        ("AFTERNOON", "Afternoon"),
+        ("EVENING", "Evening"),
+        ("FLEXIBLE", "Flexible"),
+    ]
+    STATUSES = [
+        ("PENDING_REVIEW", "Pending Review"),
+        ("UNDER_REVIEW", "Under Review"),
+        ("CONTACTED", "Contacted"),
+        ("SITE_VISIT", "Site Visit Scheduled"),
+        ("QUOTATION_PREP", "Quotation Preparation"),
+        ("QUOTATION_SENT", "Quotation Sent"),
+        ("AWAITING_APPROVAL", "Awaiting Customer Approval"),
+        ("APPROVED", "Approved"),
+        ("INSTALLATION_SCHEDULED", "Installation Scheduled"),
+        ("INSTALLATION_PROGRESS", "Installation in Progress"),
+        ("INSTALLED", "Installed"),
+        ("REJECTED", "Rejected"),
+        ("CANCELLED", "Cancelled"),
+    ]
+
+    request_reference = models.CharField(max_length=30, unique=True, db_index=True)
+    business_name = models.CharField(max_length=200)
+    business_type = models.CharField(max_length=30, choices=BUSINESS_TYPES)
+    country = models.CharField(max_length=100, default="Tanzania")
+    number_of_tables_range = models.CharField(max_length=30, choices=TABLE_RANGES)
+    number_of_branches = models.CharField(max_length=30, choices=BRANCH_RANGES)
+    requested_services = models.TextField(blank=True)
+    region = models.CharField(max_length=100)
+    city = models.CharField(max_length=100)
+    district = models.CharField(max_length=100, blank=True)
+    ward = models.CharField(max_length=100, blank=True)
+    street = models.CharField(max_length=200)
+    building_or_plot_number = models.CharField(max_length=100, blank=True)
+    physical_address = models.TextField()
+    nearby_landmark = models.CharField(max_length=200)
+    google_maps_url = models.URLField(blank=True)
+    contact_full_name = models.CharField(max_length=200)
+    contact_position = models.CharField(max_length=30, choices=POSITIONS)
+    primary_phone = models.CharField(max_length=30)
+    whatsapp_phone = models.CharField(max_length=30, blank=True)
+    whatsapp_same_as_primary = models.BooleanField(default=False)
+    email = models.EmailField()
+    alternative_phone = models.CharField(max_length=30, blank=True)
+    preferred_contact_method = models.CharField(max_length=20, choices=CONTACT_METHODS)
+    preferred_package = models.CharField(max_length=30, choices=PACKAGES)
+    equipment_preference = models.CharField(max_length=30, choices=EQUIPMENT_PREFS)
+    preferred_installation_date = models.DateField(null=True, blank=True)
+    preferred_contact_time = models.CharField(max_length=20, choices=CONTACT_TIMES, blank=True)
+    additional_requirements = models.TextField(blank=True)
+    status = models.CharField(max_length=30, choices=STATUSES, default="PENDING_REVIEW", db_index=True)
+    assigned_admin = models.ForeignKey("User", null=True, blank=True, on_delete=models.SET_NULL, related_name="assigned_requests")
+    converted_restaurant = models.ForeignKey("Restaurant", null=True, blank=True, on_delete=models.SET_NULL, related_name="source_request")
+    submitted_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-submitted_at"]
+
+    def __str__(self):
+        return self.request_reference + " - " + self.business_name
+
+    def save(self, *args, **kwargs):
+        if not self.request_reference:
+            from django.utils import timezone
+            year = timezone.now().year
+            last = InstallationRequest.objects.filter(
+                request_reference__startswith="INST-" + str(year) + "-"
+            ).count()
+            self.request_reference = "INST-" + str(year) + "-" + str(last + 1).zfill(5)
+        super().save(*args, **kwargs)
+
+
+class InstallationRequestConsent(models.Model):
+    request = models.OneToOneField(InstallationRequest, on_delete=models.CASCADE, related_name="consent")
+    terms_accepted = models.BooleanField(default=False)
+    privacy_acknowledged = models.BooleanField(default=False)
+    marketing_consent = models.BooleanField(default=False)
+    consent_timestamp = models.DateTimeField(auto_now_add=True)
+    terms_version = models.CharField(max_length=20, default="1.0")
+    privacy_version = models.CharField(max_length=20, default="1.0")
+
+
+class InstallationRequestNote(models.Model):
+    request = models.ForeignKey(InstallationRequest, on_delete=models.CASCADE, related_name="notes")
+    admin = models.ForeignKey("User", on_delete=models.SET_NULL, null=True)
+    note = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class InstallationRequestStatusHistory(models.Model):
+    request = models.ForeignKey(InstallationRequest, on_delete=models.CASCADE, related_name="status_history")
+    previous_status = models.CharField(max_length=30, blank=True)
+    new_status = models.CharField(max_length=30)
+    changed_by = models.ForeignKey("User", on_delete=models.SET_NULL, null=True)
+    change_reason = models.TextField(blank=True)
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-changed_at"]
+
+
+class DemoRequest(models.Model):
+    DEMO_METHODS = [
+        ("ONLINE", "Online Demo"),
+        ("PHYSICAL", "Physical Demo"),
+        ("PHONE", "Phone Consultation"),
+    ]
+    STATUSES = [
+        ("NEW", "New"),
+        ("CONTACTED", "Contacted"),
+        ("SCHEDULED", "Scheduled"),
+        ("COMPLETED", "Completed"),
+        ("CANCELLED", "Cancelled"),
+    ]
+    request_reference = models.CharField(max_length=30, unique=True, db_index=True)
+    full_name = models.CharField(max_length=200)
+    business_name = models.CharField(max_length=200)
+    country = models.CharField(max_length=100, default="Tanzania")
+    phone = models.CharField(max_length=30)
+    email = models.EmailField()
+    preferred_demo_method = models.CharField(max_length=20, choices=DEMO_METHODS)
+    preferred_date = models.DateField(null=True, blank=True)
+    additional_message = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUSES, default="NEW")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.request_reference + " - " + self.business_name
+
+    def save(self, *args, **kwargs):
+        if not self.request_reference:
+            from django.utils import timezone
+            year = timezone.now().year
+            last = DemoRequest.objects.filter(
+                request_reference__startswith="DEMO-" + str(year) + "-"
+            ).count()
+            self.request_reference = "DEMO-" + str(year) + "-" + str(last + 1).zfill(5)
+        super().save(*args, **kwargs)
+
+
+class LandingPageSettings(models.Model):
+    brand_logo = models.ImageField(upload_to="landing/", blank=True, null=True)
+    hero_title = models.CharField(max_length=200, default="Run Your Restaurant Smarter. Serve Your Customers Better.")
+    hero_description = models.TextField(default="Manage your restaurant operations from one powerful digital platform.")
+    contact_email = models.EmailField(default="info@tanzatech.app")
+    contact_phone = models.CharField(max_length=30, blank=True, default="")
+    whatsapp_number = models.CharField(max_length=30, blank=True, default="")
+    business_address = models.CharField(max_length=300, default="Tanzania")
+    pricing_visibility = models.BooleanField(default=True)
+    starter_setup_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    starter_monthly_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    starter_features = models.TextField(blank=True, default="Digital menu\nQR ordering\nBasic reports")
+    professional_setup_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    professional_monthly_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    professional_features = models.TextField(blank=True, default="Everything in Starter\nKitchen Display\nPOS & Cashier\nInventory\nStaff management")
+    premium_setup_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    premium_monthly_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    premium_features = models.TextField(blank=True, default="Everything in Professional\nMulti-branch\nAdvanced reports\nPriority support")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)

@@ -1,4 +1,4 @@
-﻿"""Ongeza signal ya kutoa points pale order inakamilika."""
+"""Ongeza signal ya kutoa points pale order inakamilika."""
 from pathlib import Path
 
 p = Path("core/signals.py")

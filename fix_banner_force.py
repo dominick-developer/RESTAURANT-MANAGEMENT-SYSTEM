@@ -1,4 +1,4 @@
-﻿"""Force fix: banner + settings + view."""
+"""Force fix: banner + settings + view."""
 from pathlib import Path
 import re
 

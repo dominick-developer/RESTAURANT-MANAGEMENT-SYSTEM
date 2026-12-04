@@ -1,4 +1,4 @@
-﻿"""Badilisha rangi ya vitufe vya menu kuwa Orange."""
+"""Badilisha rangi ya vitufe vya menu kuwa Orange."""
 from pathlib import Path
 
 p = Path("templates/core/order_menu.html")

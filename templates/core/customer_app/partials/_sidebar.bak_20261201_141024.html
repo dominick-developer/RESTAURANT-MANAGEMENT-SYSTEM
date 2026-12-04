@@ -1,0 +1,112 @@
+{% comment %}Sidebar partial — requires `preference` in context{% endcomment %}
+<style>
+  .sidebar {
+    position: fixed; left: 0; top: 0; height: 100vh; width: 280px;
+    background: white; z-index: 50;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.08);
+    transition: width 0.3s ease, transform 0.3s ease;
+    display: flex; flex-direction: column;
+  }
+  .sidebar.collapsed { width: 88px; }
+  .sidebar.collapsed .nav-label { display: none; }
+  .sidebar.collapsed .sidebar-user-info { display: none; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 1rem 0.5rem; }
+  @media (max-width: 1023px) {
+    .sidebar { width: 280px; transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+  }
+  .main-wrapper { margin-left: 0; transition: margin-left 0.3s ease; }
+  @media (min-width: 1024px) {
+    .main-wrapper { margin-left: 280px; }
+    body.sidebar-collapsed .main-wrapper { margin-left: 88px; }
+  }
+  .sidebar-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40;
+    opacity: 0; visibility: hidden; transition: 0.3s;
+  }
+  .sidebar-overlay.active { opacity: 1; visibility: visible; }
+  @media (min-width: 1024px) { .sidebar-overlay { display: none; } }
+  .nav-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.875rem 1rem; border-radius: 0.75rem;
+    color: #4b5563; font-weight: 700; font-size: 1rem;
+    transition: all 0.15s ease;
+  }
+  .nav-item:hover { background: #fff7ed; color: #f97316; }
+  .nav-item.active { background: linear-gradient(to right, #f97316, #ef4444); color: white; }
+  .nav-icon { font-size: 1.75rem; flex-shrink: 0; line-height: 1; }
+</style>
+
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+<aside id="sidebar" class="sidebar">
+  <div class="p-4 border-b border-gray-100 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 overflow-hidden min-w-0">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white font-black text-xl shadow-lg flex-shrink-0">
+        {{ preference.full_name|first|upper }}
+      </div>
+      <div class="sidebar-user-info min-w-0">
+        <p class="text-xs text-gray-500 font-medium">Karibu,</p>
+        <p class="text-sm font-black text-gray-900 truncate">{{ preference.full_name }}</p>
+      </div>
+    </div>
+    <button onclick="toggleCollapse()" class="hidden lg:flex p-2 rounded-lg hover:bg-gray-100 text-gray-500 flex-shrink-0" title="Collapse">
+      <svg id="collapseIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+      </svg>
+    </button>
+  </div>
+  <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+    <a href="{% url 'customer_app:scan_qr' %}?auto=1" class="nav-item">
+      <span class="nav-icon">📷</span><span class="nav-label">Scan QR</span>
+    </a>
+    <a href="{% url 'customer_app:order_now' %}" class="nav-item">
+      <span class="nav-icon">🛍️</span><span class="nav-label">Order now</span>
+    </a>
+    <a href="{% url 'customer_app:explore' %}" class="nav-item">
+      <span class="nav-icon">🍽️</span><span class="nav-label">Menu</span>
+    </a>
+    <a href="{% url 'customer_app:my_orders' %}" class="nav-item">
+      <span class="nav-icon">📦</span><span class="nav-label">Oda Zangu</span>
+    </a>
+    <a href="{% url 'customer_app:rewards' %}" class="nav-item">
+      <span class="nav-icon">🎁</span><span class="nav-label">Rewards</span>
+    </a>
+    <a href="{% url 'customer_app:explore' %}" class="nav-item">
+      <span class="nav-icon">🔍</span><span class="nav-label">Gundua</span>
+    </a>
+    <a href="{% url 'customer_app:dashboard' %}?gps=1#restaurants" class="nav-item">
+      <span class="nav-icon">📍</span><span class="nav-label">My Location</span>
+    </a>
+    <a href="{% url 'customer_app:settings' %}" class="nav-item">
+      <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+</aside>
+
+<script>
+  function toggleCollapse() {
+    document.body.classList.toggle('sidebar-collapsed');
+    const icon = document.getElementById('collapseIcon');
+    if (icon) {
+      const p = icon.querySelector('path');
+      p.setAttribute('d', document.body.classList.contains('sidebar-collapsed')
+        ? 'M13 5l7 7-7 7M5 5l7 7-7 7'
+        : 'M11 19l-7-7 7-7m8 14l-7-7 7-7');
+    }
+    localStorage.setItem('sidebarCollapsed', document.body.classList.contains('sidebar-collapsed'));
+  }
+  function openMobileSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarOverlay').classList.add('active');
+  }
+  function closeMobileSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+  if (window.innerWidth >= 1024 && localStorage.getItem('sidebarCollapsed') === 'true') {
+    document.body.classList.add('sidebar-collapsed');
+    const icon = document.getElementById('collapseIcon');
+    if (icon) icon.querySelector('path').setAttribute('d', 'M13 5l7 7-7 7M5 5l7 7-7 7');
+  }
+</script>

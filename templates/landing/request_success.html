@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Request Submitted – TanzaTech Solutions{% endblock %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">
+
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-icon">&#10003;</div>
+        <h1>Request Submitted!</h1>
+        <p>Thank you for choosing TanzaTech Solutions. We have received your installation request. Our team will review your information and contact you using your preferred communication method.</p>
+
+        {% if reference %}
+        <div class="success-ref-box">
+            <div class="label">Your Reference Number</div>
+            <div class="ref">{{ reference }}</div>
+        </div>
+        <p style="font-size: 13px; color: var(--gray-500);">Save this number for future reference. We'll use it when we contact you.</p>
+        {% endif %}
+
+        <div style="background: var(--gray-50); border-radius: 12px; padding: 16px; margin-top: 20px; text-align: left;">
+            <p style="font-size: 12px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">What happens next</p>
+            <p style="font-size: 13px; color: var(--gray-600); margin: 0; line-height: 1.6;">
+                <strong>1.</strong> Our team reviews your request<br>
+                <strong>2.</strong> We contact you to confirm details<br>
+                <strong>3.</strong> We schedule a site visit (if needed)<br>
+                <strong>4.</strong> We send you a quotation<br>
+                <strong>5.</strong> Upon approval, we schedule installation
+            </p>
+        </div>
+
+        <div class="success-actions">
+            <a href="{% url 'welcome' %}" class="btn-success btn-success-primary">Back to Home</a>
+            <a href="{% url 'terms' %}" class="btn-success btn-success-outline">Read Terms</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

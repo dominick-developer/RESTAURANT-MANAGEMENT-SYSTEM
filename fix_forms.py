@@ -1,4 +1,4 @@
-﻿"""Ongeza fields kwenye MenuItemForm."""
+"""Ongeza fields kwenye MenuItemForm."""
 from pathlib import Path
 
 p = Path("core/forms.py")

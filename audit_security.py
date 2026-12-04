@@ -1,4 +1,4 @@
-﻿"""Security audit: list every view + its auth/role protection."""
+"""Security audit: list every view + its auth/role protection."""
 import re
 from pathlib import Path
 

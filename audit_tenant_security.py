@@ -1,4 +1,4 @@
-﻿"""Kagua usalama wa views: hakikisha kila kitu kinachotafutwa kinalindwa na restaurant."""
+"""Kagua usalama wa views: hakikisha kila kitu kinachotafutwa kinalindwa na restaurant."""
 import re
 from pathlib import Path
 

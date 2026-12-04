@@ -1,4 +1,4 @@
-﻿"""Ongeza sehemu za viungo na virutubisho kwenye MenuItem."""
+"""Ongeza sehemu za viungo na virutubisho kwenye MenuItem."""
 from pathlib import Path
 
 p = Path("core/models.py")

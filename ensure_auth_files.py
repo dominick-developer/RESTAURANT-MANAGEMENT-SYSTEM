@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 # auth_backends.py
 Path("core/auth_backends.py").write_text('''from django.contrib.auth.backends import ModelBackend

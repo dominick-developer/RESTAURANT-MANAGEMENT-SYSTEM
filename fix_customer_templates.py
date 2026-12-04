@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 # register.html
 Path("templates/core/customer/register.html").write_text('''{% extends "base.html" %}

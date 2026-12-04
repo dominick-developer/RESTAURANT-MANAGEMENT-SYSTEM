@@ -25,7 +25,30 @@ def _get_or_create_session(request):
     return request.session.session_key
 
 
+def _sync_preference_from_account(request):
+    """Copy CustomerAccount → CustomerPreference (session), kama mteja ameingia."""
+    from .models import CustomerAccount
+    if not request.user.is_authenticated or not isinstance(request.user, CustomerAccount):
+        return None
+
+    sk = _get_or_create_session(request)
+    pref, _ = CustomerPreference.objects.update_or_create(
+        session_key=sk,
+        defaults={
+            "full_name": request.user.full_name,
+            "phone": request.user.phone or "",
+            "language": request.user.language or "sw",
+        },
+    )
+    return pref
+
+
 def _get_preference(request):
+    """Priority: logged-in account → session preference."""
+    from .models import CustomerAccount
+    if request.user.is_authenticated and isinstance(request.user, CustomerAccount):
+        return _sync_preference_from_account(request)
+
     sk = _get_or_create_session(request)
     return CustomerPreference.objects.filter(session_key=sk).first()
 
@@ -47,33 +70,146 @@ def _haversine_km(lat1, lon1, lat2, lon2):
 # ═══════════════════════════════════════════════════════════════
 
 def app_home(request):
-    """Kama hana preference → onboarding. Kama ana → dashboard."""
-    pref = _get_preference(request)
-    if pref and pref.full_name:
+    """Smart entry point:
+    - Logged-in customer → dashboard (PWA reopen case).
+    - Guest → onboarding wizard.
+    """
+    from .models import CustomerAccount
+
+    if request.user.is_authenticated and isinstance(request.user, CustomerAccount):
+        _sync_preference_from_account(request)
         return redirect("customer_app:dashboard")
-    return render(request, "core/customer_app/onboarding.html")
+
+    pref = _get_preference(request)
+    return render(request, "core/customer_app/onboarding.html", {
+        "is_logged_in": False,
+        "form_data": {},
+    })
+
 
 
 @require_http_methods(["POST"])
 def save_onboarding(request):
+    """Multi-step onboarding: create CustomerAccount, redirect to LOGIN (not auto-login)."""
+    from .models import CustomerAccount
+    from django.urls import reverse
+
+    is_logged_in = request.user.is_authenticated and isinstance(request.user, CustomerAccount)
+
+    full_name = request.POST.get("full_name", "").strip()
+    phone = request.POST.get("phone", "").strip()
+    meal_type = request.POST.get("preferred_meal_type", "LUNCH")
+    eat_time = request.POST.get("preferred_eat_time") or None
+    language = request.POST.get("language", "sw")
+    next_url = request.POST.get("next", "").strip()
+
+    errors = []
+    error_step = 1
+
+    if not full_name:
+        errors.append("Jina kamili linahitajika.")
+
+    username = ""
+    password = ""
+    if not is_logged_in:
+        username = request.POST.get("username", "").strip().lower()
+        password = request.POST.get("password", "")
+        password2 = request.POST.get("password2", "")
+
+        if not username:
+            errors.append("Jina la kuingia linahitajika.")
+            error_step = 3
+        elif len(username) < 3:
+            errors.append("Jina la kuingia liwe angalau herufi 3.")
+            error_step = 3
+        elif not all(ch.isalnum() or ch in "._" for ch in username):
+            errors.append("Jina la kuingia litumie herufi, namba, dot au underscore tu.")
+            error_step = 3
+        elif CustomerAccount.objects.filter(username=username).exists():
+            errors.append("Jina la kuingia tayari linatumika. Chagua lingine.")
+            error_step = 3
+
+        if not password:
+            errors.append("Neno la siri linahitajika.")
+            error_step = 4
+        elif len(password) < 8:
+            errors.append("Neno la siri liwe angalau herufi 8.")
+            error_step = 4
+        elif password != password2:
+            errors.append("Maneno ya siri hayafanani.")
+            error_step = 4
+
+        if phone and CustomerAccount.objects.filter(phone=phone).exists():
+            errors.append("Namba hii ya simu tayari inatumika.")
+            error_step = 2
+
+    if errors:
+        for e in errors:
+            messages.error(request, e)
+        return render(request, "core/customer_app/onboarding.html", {
+            "is_logged_in": is_logged_in,
+            "form_data": request.POST,
+            "error_step": error_step,
+            "show_errors": True,
+        })
+
+    # ── Create or update account ──
+    try:
+        if is_logged_in:
+            acc = request.user
+            acc.full_name = full_name or acc.full_name
+            if phone:
+                acc.phone = phone
+            acc.language = language
+            acc.save()
+        else:
+            acc = CustomerAccount.objects.create(
+                username=username,
+                full_name=full_name,
+                phone=phone or None,
+                is_active=True,
+            )
+            acc.set_password(password)
+            acc.save()
+    except Exception as e:
+        messages.error(request, f"Hitilafu: {str(e)}")
+        return render(request, "core/customer_app/onboarding.html", {
+            "is_logged_in": is_logged_in,
+            "form_data": request.POST,
+            "error_step": 1,
+        })
+
+    # ── Save preferences ──
     sk = _get_or_create_session(request)
     CustomerPreference.objects.update_or_create(
         session_key=sk,
         defaults={
-            "full_name": request.POST.get("full_name", "").strip(),
-            "phone": request.POST.get("phone", "").strip(),
-            "preferred_meal_type": request.POST.get("preferred_meal_type", "LUNCH"),
-            "preferred_eat_time": request.POST.get("preferred_eat_time") or None,
-            "language": request.POST.get("language", "sw"),
+            "full_name": full_name,
+            "phone": phone,
+            "preferred_meal_type": meal_type,
+            "preferred_eat_time": eat_time,
+            "language": language,
         },
     )
-    messages.success(request, "Karibu! Tumeandaa kila kitu kwa ajili yako.")
-    return redirect("customer_app:dashboard")
+
+    # ── DO NOT auto-login. Redirect to login page. ──
+    if is_logged_in:
+        messages.success(request, "Wasifu wako umeshahifadhiwa. Karibu!")
+        return redirect("customer_app:dashboard")
+
+    messages.success(
+        request,
+        f"Akaunti yako imeundwa! Ingia kwa username «{username}» au simu {phone or ''}.",
+    )
+
+    # Build login URL with `next` (respects checkout target)
+    login_url = reverse("customer_login")
+    if next_url and next_url.startswith("/"):
+        return redirect(f"{login_url}?next={next_url}")
+    return redirect(f"{login_url}?next=/app/dashboard/")
 
 
-# ═══════════════════════════════════════════════════════════════
-# DASHBOARD
-# ═══════════════════════════════════════════════════════════════
+
 
 def dashboard(request):
     pref = _get_preference(request)
@@ -287,6 +423,9 @@ def preorder_cart(request, restaurant_id):
     tax = (subtotal * (settings_obj.tax_pct if settings_obj else 0) / 100) if settings_obj else Decimal("0")
     total = subtotal + tax
 
+    from .models import CustomerAccount
+    is_logged_in = request.user.is_authenticated and isinstance(request.user, CustomerAccount)
+
     return render(request, "core/customer_app/preorder_cart.html", {
         "preference": pref,
         "restaurant": restaurant,
@@ -294,15 +433,22 @@ def preorder_cart(request, restaurant_id):
         "subtotal": subtotal,
         "tax": tax,
         "total": total,
+        "is_logged_in": is_logged_in,
     })
 
 
 @require_http_methods(["POST"])
 def preorder_checkout(request, restaurant_id):
-    pref = _get_preference(request)
-    if not pref:
-        return redirect("customer_app:app_home")
+    from .models import CustomerAccount
+    from django.urls import reverse
 
+    # ── STEP 1: Require login (CustomerAccount) ──
+    if not request.user.is_authenticated or not isinstance(request.user, CustomerAccount):
+        messages.info(request, "Tafadhali jisajili au ingia ili kuweka oda yako.")
+        next_url = reverse("customer_app:preorder_cart", kwargs={"restaurant_id": restaurant_id})
+        return redirect(f"/app/onboarding/?next={next_url}")
+
+    pref = _get_preference(request)
     restaurant = get_object_or_404(Restaurant, id=restaurant_id)
     cart_key = f"cart_app_{restaurant_id}"
     cart = request.session.get(cart_key, {})
@@ -311,7 +457,7 @@ def preorder_checkout(request, restaurant_id):
         messages.warning(request, "Cart yako ni tupu.")
         return redirect("customer_app:preorder_menu", restaurant_id=restaurant_id)
 
-    # Muda wa kula
+    # ── STEP 2: Parse schedule ──
     scheduled_for = None
     sched_str = request.POST.get("scheduled_for", "").strip()
     if sched_str:
@@ -325,6 +471,7 @@ def preorder_checkout(request, restaurant_id):
     if order_type not in ("DINE_IN", "TAKEAWAY"):
         order_type = "TAKEAWAY"
 
+    # ── STEP 3: Build order lines ──
     with transaction.atomic():
         subtotal = Decimal("0")
         lines = []
@@ -351,28 +498,9 @@ def preorder_checkout(request, restaurant_id):
         tax = (subtotal * (settings_obj.tax_pct if settings_obj else 0) / 100) if settings_obj else Decimal("0")
         total = subtotal + tax
 
-        # ─── Points redemption ───
-        use_points = request.POST.get("use_points") == "on"
-        reward_discount = Decimal("0")
-        points_used = 0
-        if use_points and pref.phone and settings_obj:
-            from .models import LoyaltyAccount, LoyaltyTransaction
-            min_pts = settings_obj.loyalty_min_points_for_reward or 1000
-            reward_val = settings_obj.loyalty_reward_value_tzs or Decimal("5000")
-            acc = LoyaltyAccount.objects.filter(
-                restaurant=restaurant, phone_number=pref.phone
-            ).first()
-            if acc and acc.points_balance >= min_pts:
-                acc.points_balance -= min_pts
-                acc.save(update_fields=["points_balance"])
-                LoyaltyTransaction.objects.create(
-                    account=acc, points=-min_pts,
-                    transaction_type="REDEEM",
-                    description=f"Punguzo TZS {reward_val}",
-                )
-                reward_discount = min(reward_val, total)
-                points_used = min_pts
-                total = max(Decimal("0"), total - reward_discount)
+        # ── STEP 4: Customer name/phone from ACCOUNT (not preference) ──
+        customer_name = request.user.full_name or (pref.full_name if pref else "Mteja")
+        customer_phone = request.user.phone or (pref.phone if pref else "")
 
         order = Order.objects.create(
             order_number=Order.next_order_number(restaurant),
@@ -383,10 +511,9 @@ def preorder_checkout(request, restaurant_id):
             subtotal=subtotal,
             tax_amount=tax,
             service_charge=Decimal("0"),
-            discount_amount=reward_discount,
             total_amount=total,
-            customer_name=pref.full_name,
-            customer_phone=pref.phone,
+            customer_name=customer_name,
+            customer_phone=customer_phone,
             scheduled_for=scheduled_for,
             notes=request.POST.get("notes", ""),
         )
@@ -407,6 +534,7 @@ def preorder_checkout(request, restaurant_id):
 
     request.session[cart_key] = {}
     return redirect("customer_app:order_success", order_id=order.id)
+
 
 
 def order_success(request, order_id):
