@@ -31,6 +31,7 @@ MIDDLEWARE = [
     "core.auth_backends.MultiModelAuthMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "core.middleware_dashboard.DashboardRedirectMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
