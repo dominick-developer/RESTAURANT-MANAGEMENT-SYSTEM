@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f97316">
-<title>Jisajili kama Mteja — MDS</title>
+<title>Jisajili kama Mteja  MDS</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>body { background: #f9fafb; font-family: system-ui, -apple-system, sans-serif; }</style>
 </head>
@@ -14,20 +14,20 @@
 <div class="max-w-md mx-auto pt-6">
 
     <a href="{% url 'signup_choice' %}" class="inline-flex items-center gap-2 text-orange-600 font-bold mb-6 hover:underline">
-        ← Rudi
+         Rudi
     </a>
 
     <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8">
         {% if request.GET.next %}
         <div class="mb-4 p-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 text-sm">
-            🛒 <strong>Hatua moja tu!</strong> Jisajili (dakika 1) ili kukamilisha oda yako. Taarifa zako zimejazwa tayari.
+             <strong>Hatua moja tu!</strong> Jisajili (dakika 1) ili kukamilisha oda yako. Taarifa zako zimejazwa tayari.
         </div>
         {% endif %}
         
         <div class="text-center mb-6">
-            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white text-3xl shadow-lg">🛒</div>
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white text-3xl shadow-lg"></div>
             <h1 class="text-2xl font-black text-gray-900">Jisajili kama Mteja</h1>
-            <p class="text-sm text-gray-500 mt-1">Dakika 1 tu — anza kuagiza papo hapo</p>
+            <p class="text-sm text-gray-500 mt-1">Dakika 1 tu  anza kuagiza papo hapo</p>
         </div>
 
         {% if messages %}{% for m in messages %}
@@ -50,7 +50,7 @@
             <div>
                 <label class="block text-sm font-bold mb-1 text-gray-700">Jina Kamili *</label>
                 <input type="text" name="full_name" required
-                       value="{{ form_data.full_name|default:prefill.full_name }}"
+                       value="{{ form_data.full_name|default:request.GET.name|default:"" }}"
                        placeholder="mfano: Juma Ali"
                        class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
             </div>
@@ -72,14 +72,14 @@
             <div>
                 <label class="block text-sm font-bold mb-1 text-gray-700">Mawasiliano (si lazima)</label>
                 <input type="text" name="contact"
-                       value="{{ form_data.contact|default:prefill.contact }}"
+                       value="{{ form_data.contact|default:request.GET.contact|default:"" }}"
                        placeholder="Simu au barua pepe"
                        class="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500 transition">
                 <p class="text-xs text-gray-400 mt-1">Tutatumia kukutumia taarifa za oda</p>
             </div>
 
             <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-lg transition">
-                Kamilisha Kujisajili →
+                Kamilisha Kujisajili 
             </button>
 
             <p class="text-xs text-center text-gray-400 pt-2">
@@ -89,7 +89,7 @@
     </div>
 
     <p class="text-center text-sm text-gray-500 mt-6">
-        Una akaunti tayari? <a href="{% url 'customer_login' %}" class="text-orange-600 font-bold hover:underline">Ingia →</a>
+        Una akaunti tayari? <a href="{% url 'customer_login' %}" class="text-orange-600 font-bold hover:underline">Ingia </a>
     </p>
 </div>
 
