@@ -394,7 +394,13 @@ def _close_table_impl(request, table_id):
 
     restaurant = _user_restaurant(request.user)
     if not restaurant:
-        return HttpResponseForbidden("Huna restaurant.")
+        # Smart redirect badala ya error
+        from core.models import CustomerAccount
+        from django.shortcuts import redirect
+        if isinstance(request.user, CustomerAccount):
+            return redirect("/app/dashboard/")
+        # Staff bila restaurant - redirect kwa login
+        return redirect("/login/")
     if not _role_required(request.user, ["OWNER", "MANAGER", "WAITER", "CASHIER"]):
         return HttpResponseForbidden("Ruhusa haitoshi.")
 

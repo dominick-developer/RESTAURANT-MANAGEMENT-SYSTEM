@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}TanzaTech Solutions ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Restaurant & CafÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â© Manager{% endblock %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=2">
+
+<div class="landing-body">
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â NAVBAR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<nav class="landing-nav">
+    <div class="landing-nav-inner">
+        <a href="/" class="landing-logo">
+            <div class="landing-logo-mark">T</div>
+            <div>
+                <div style="font-size: 15px; line-height: 1;">TanzaTech</div>
+                <div style="font-size: 10px; color: var(--gray-500); font-weight: 600;">Restaurant Manager</div>
+            </div>
+        </a>
+        <div class="landing-nav-links">
+            <a href="{% url 'welcome' %}#features">Features</a>
+            <a href="{% url 'welcome' %}#how-it-works">How It Works</a>
+            <a href="{% url 'restaurants_list' %}">Restaurants</a>
+            <a href="{% url 'welcome' %}#pricing">Pricing</a>
+            <a href="{% url 'welcome' %}#faq">FAQ</a>
+        </div>
+        <div class="landing-nav-actions">
+            <a href="/login/" class="btn-ghost">Login</a>
+            <a href="{% url 'request_installation' %}" class="btn-cta">Request Installation</a>
+        </div>
+        <button class="landing-nav-toggle" onclick="document.querySelector('.landing-nav-links').classList.toggle('show-mobile')">&#9776;</button>
+    </div>
+</nav>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â HERO ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<section class="hero-section">
+    <div class="hero-inner">
+        <div class="hero-content">
+            <h1>Run Your Restaurant Smarter. Serve Your Customers Better.</h1>
+            <p>Manage your restaurant operations from one powerful digital platform. Accept QR code orders, manage kitchen activities, monitor sales, control inventory, manage staff and deliver a better customer experience.</p>
+            <div class="hero-buttons">
+                <a href="{% url 'request_installation' %}" class="btn-main">&#128640; Request System Installation</a>
+                <a href="{% url 'welcome' %}#features" class="btn-secondary">Explore Features</a>
+            </div>
+        </div>
+        <div class="hero-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85"
+                 alt="Modern restaurant powered by TanzaTech Solutions"
+                 loading="eager">
+            <div class="hero-image-badge">
+                <div class="hero-image-badge-icon">T</div>
+                <div class="hero-image-badge-text">
+                    <p class="title">Powered by TanzaTech</p>
+                    <p class="subtitle">Real restaurants. Real results.</p>
+                </div>
+                <div class="hero-image-live-dot">Live</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â FEATURES ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Features</div>
+            <h2>Everything Your Restaurant Needs</h2>
+            <p>From QR ordering to kitchen management, cashier operations and business analytics ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â all in one platform.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">&#128241;</div>
+                <h3>QR Code Ordering</h3>
+                <p>Customers scan and order from their phones ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â no app needed.</p>
+                <ul>
+                    <li>Unique QR per table</li>
+                    <li>Digital menu with images</li>
+                    <li>Cart & guest checkout</li>
+                    <li>Real-time order tracking</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128104;&#8205;&#127859;</div>
+                <h3>Kitchen Display</h3>
+                <p>Real-time orders on Android phones or tablets.</p>
+                <ul>
+                    <li>Live order notifications</li>
+                    <li>Preparation status tracking</li>
+                    <li>Multi-station routing</li>
+                    <li>No expensive hardware</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#127869;</div>
+                <h3>Waiter & Tables</h3>
+                <p>Waiters see assigned tables and ready orders instantly.</p>
+                <ul>
+                    <li>Table status management</li>
+                    <li>Order assignment</li>
+                    <li>Call waiter requests</li>
+                    <li>Split and combine bills</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128176;</div>
+                <h3>POS & Payments</h3>
+                <p>Cash, mobile money and card payments ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â verified server-side.</p>
+                <ul>
+                    <li>Cash with receipt</li>
+                    <li>Mobile money integration</li>
+                    <li>Shift reconciliation</li>
+                    <li>Payment reports</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128230;</div>
+                <h3>Inventory</h3>
+                <p>Track stock, ingredients and recipe deductions automatically.</p>
+                <ul>
+                    <li>Stock levels & alerts</li>
+                    <li>Recipe management</li>
+                    <li>Supplier purchases</li>
+                    <li>Wastage tracking</li>
+                </ul>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128200;</div>
+                <h3>Analytics & Reports</h3>
+                <p>See sales, expenses, top items and profit in real time.</p>
+                <ul>
+                    <li>Daily & monthly sales</li>
+                    <li>Best-selling items</li>
+                    <li>Expense tracking</li>
+                    <li>Profit reports</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â HOW IT WORKS ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<section class="section section-alt" id="how-it-works">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">How It Works</div>
+            <h2>Simple Steps. Powerful Results.</h2>
+            <p>From QR scan to served meal ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â everything synchronized in real time.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <h3>Customer Scans QR</h3>
+                <p>Customer sits at the table and scans the QR code on the stand.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <h3>Places Order</h3>
+                <p>Opens digital menu, selects items, adds to cart and submits.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <h3>Kitchen Prepares</h3>
+                <p>Order appears on Kitchen Display. Staff prepares and updates status.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">4</div>
+                <h3>Customer Served</h3>
+                <p>Waiter serves. Customer pays and receives receipt. Order complete.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â PRICING ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<section class="section" id="pricing">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">Pricing</div>
+            <h2>Choose the Right Package</h2>
+            <p>Start with what you need. Upgrade as you grow.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3>Starter</h3>
+                <p style="color: var(--gray-500); font-size: 13px; margin: 0 0 8px 0;">For small restaurants</p>
+                <div class="price-tag">
+                    {% if settings.starter_monthly_fee > 0 %}TZS {{ settings.starter_monthly_fee|floatformat:0 }}<span>/month</span>{% else %}<span style="font-size: 20px;">Custom Quote</span>{% endif %}
+                </div>
+                <div class="setup-fee">
+                    {% if settings.starter_setup_fee > 0 %}Setup: TZS {{ settings.starter_setup_fee|floatformat:0 }}{% else %}Flexible setup{% endif %}
+                </div>
+                <ul>
+                    {% for f in settings.starter_features.splitlines %}{% if f.strip %}<li>{{ f }}</li>{% endif %}{% endfor %}
+                </ul>
+                <a href="{% url 'request_installation' %}?package=STARTER" class="btn-price btn-price-outline">Request This Package</a>
+            </div>
+            <div class="pricing-card featured">
+                <div class="popular-badge">Most Popular</div>
+                <h3>Professional</h3>
+                <p style="color: var(--gray-500); font-size: 13px; margin: 0 0 8px 0;">For growing restaurants</p>
+                <div class="price-tag">
+                    {% if settings.professional_monthly_fee > 0 %}TZS {{ settings.professional_monthly_fee|floatformat:0 }}<span>/month</span>{% else %}<span style="font-size: 20px;">Custom Quote</span>{% endif %}
+                </div>
+                <div class="setup-fee">
+                    {% if settings.professional_setup_fee > 0 %}Setup: TZS {{ settings.professional_setup_fee|floatformat:0 }}{% else %}Flexible setup{% endif %}
+                </div>
+                <ul>
+                    {% for f in settings.professional_features.splitlines %}{% if f.strip %}<li>{{ f }}</li>{% endif %}{% endfor %}
+                </ul>
+                <a href="{% url 'request_installation' %}?package=PROFESSIONAL" class="btn-price btn-price-solid">Request This Package</a>
+            </div>
+            <div class="pricing-card">
+                <h3>Premium</h3>
+                <p style="color: var(--gray-500); font-size: 13px; margin: 0 0 8px 0;">For chains & advanced</p>
+                <div class="price-tag">
+                    {% if settings.premium_monthly_fee > 0 %}TZS {{ settings.premium_monthly_fee|floatformat:0 }}<span>/month</span>{% else %}<span style="font-size: 20px;">Custom Quote</span>{% endif %}
+                </div>
+                <div class="setup-fee">
+                    {% if settings.premium_setup_fee > 0 %}Setup: TZS {{ settings.premium_setup_fee|floatformat:0 }}{% else %}Flexible setup{% endif %}
+                </div>
+                <ul>
+                    {% for f in settings.premium_features.splitlines %}{% if f.strip %}<li>{{ f }}</li>{% endif %}{% endfor %}
+                </ul>
+                <a href="{% url 'request_installation' %}?package=PREMIUM" class="btn-price btn-price-outline">Request This Package</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â CTA ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<section class="cta-section">
+    <div class="cta-inner">
+        <h2>Ready to Digitize Your Restaurant?</h2>
+        <p>Tell us about your restaurant and location. Our team will review and contact you to discuss installation, equipment, pricing and implementation.</p>
+        <a href="{% url 'request_installation' %}" class="btn-cta-large">&#128640; Request Installation Now</a>
+    </div>
+</section>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â FAQ ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<section class="section" id="faq">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">FAQ</div>
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Do customers need an account to order?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer"><div class="faq-answer-inner">No. Customers can scan the QR code and place orders without creating an account.</div></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Does the restaurant need a computer in the kitchen?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer"><div class="faq-answer-inner">No. The Kitchen Display System runs on any compatible Android smartphone or tablet.</div></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Can TanzaTech Solutions supply equipment?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer"><div class="faq-answer-inner">Yes. Equipment supply can be included in your quotation. You can also use your existing devices if compatible.</div></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>How much does the system cost?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer"><div class="faq-answer-inner">Pricing depends on package, restaurant size, equipment and implementation needs. Request a custom quotation.</div></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Does the system support mobile money?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer"><div class="faq-answer-inner">Yes. We support configured mobile money integrations including M-Pesa, Airtel, Mixx and HaloPesa. Availability depends on provider setup.</div></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>How long does installation take?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer"><div class="faq-answer-inner">It depends on restaurant size, equipment and configuration. We will communicate a proposed schedule after assessment.</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â FOOTER ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<footer class="landing-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="/" class="landing-logo">
+                <div class="landing-logo-mark">T</div>
+                <div>
+                    <div style="font-size: 15px; line-height: 1;">TanzaTech</div>
+                    <div style="font-size: 10px; color: rgba(255,255,255,0.6); font-weight: 600;">Restaurant Manager</div>
+                </div>
+            </a>
+            <p>Modern restaurant management for Tanzania and beyond. From QR ordering to business analytics.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Product</h4>
+            <a href="{% url 'welcome' %}#features">Features</a>
+            <a href="{% url 'welcome' %}#how-it-works">How It Works</a>
+            <a href="{% url 'restaurants_list' %}">Restaurants</a>
+            <a href="{% url 'welcome' %}#pricing">Pricing</a>
+        </div>
+        <div class="footer-col">
+            <h4>Get Started</h4>
+            <a href="{% url 'request_installation' %}">Request Installation</a>
+            <a href="{% url 'request_demo' %}">Request Demo</a>
+            <a href="/login/">Restaurant Login</a>
+        </div>
+        <div class="footer-col">
+            <h4>Legal</h4>
+            <a href="{% url 'terms' %}">Terms & Conditions</a>
+            <a href="{% url 'privacy' %}">Privacy Policy</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 TanzaTech Solutions. All Rights Reserved.
+    </div>
+</footer>
+
+</div>
+
+<style>
+    @media (max-width: 968px) {
+        .landing-nav-links.show-mobile {
+            display: flex !important;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 20px;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            z-index: 99;
+        }
+    }
+</style>
+
+<script>
+function toggleFaq(btn) {
+    const item = btn.parentElement;
+    item.classList.toggle('open');
+    btn.querySelector('.faq-icon').textContent = item.classList.contains('open') ? '\u00D7' : '+';
+}
+</script>
+
+{% endblock %}

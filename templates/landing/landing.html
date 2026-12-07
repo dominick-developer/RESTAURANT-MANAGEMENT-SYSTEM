@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}TanzaTech Solutions ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Restaurant & CafÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â© Manager{% endblock %}
+{% block title %}TanzaTech Solutions — Restaurant & Café Manager{% endblock %}
 {% block body %}
 
 <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=2">
 
 <div class="landing-body">
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â NAVBAR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <nav class="landing-nav">
     <div class="landing-nav-inner">
         <a href="/" class="landing-logo">
@@ -32,46 +32,142 @@
     </div>
 </nav>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â HERO ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
-<section class="hero-section">
-    <div class="hero-inner">
-        <div class="hero-content">
-            <h1>Run Your Restaurant Smarter. Serve Your Customers Better.</h1>
-            <p>Manage your restaurant operations from one powerful digital platform. Accept QR code orders, manage kitchen activities, monitor sales, control inventory, manage staff and deliver a better customer experience.</p>
-            <div class="hero-buttons">
-                <a href="{% url 'request_installation' %}" class="btn-main">&#128640; Request System Installation</a>
-                <a href="{% url 'welcome' %}#features" class="btn-secondary">Explore Features</a>
+<!-- Section -->
+<!-- ═══════════════════════════════════════════════════════════════
+     HERO SECTION — Modern Premium Design
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="hero-modern">
+    <!-- Animated gradient blobs -->
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+
+    <!-- Dot pattern overlay -->
+    <div class="hero-dots"></div>
+
+    <div class="hero-modern-inner">
+
+        <!-- LEFT: Text content -->
+        <div class="hero-modern-content">
+
+            <!-- Live badge -->
+            <div class="hero-badge-modern">
+                <span class="hero-badge-dot"></span>
+                <span class="hero-badge-text">Inatumika na migahawa 50+ Tanzania</span>
             </div>
-        </div>
-        <div class="hero-image-wrapper">
-            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85"
-                 alt="Modern restaurant powered by TanzaTech Solutions"
-                 loading="eager">
-            <div class="hero-image-badge">
-                <div class="hero-image-badge-icon">T</div>
-                <div class="hero-image-badge-text">
-                    <p class="title">Powered by TanzaTech</p>
-                    <p class="subtitle">Real restaurants. Real results.</p>
+
+            <!-- Heading na typing animation -->
+            <h1 class="hero-modern-title">
+                Run Your Restaurant<br>
+                <span class="hero-typing">
+                    <span class="hero-typing-inner">Smarter.</span>
+                </span><br>
+                <span class="hero-modern-title-sub">Serve Customers Better.</span>
+            </h1>
+
+            <!-- Subheading -->
+            <p class="hero-modern-subtitle">
+                Manage your restaurant operations from one powerful platform.
+                Accept <strong>QR code orders</strong>, manage <strong>kitchen</strong>,
+                monitor <strong>sales</strong>, control <strong>inventory</strong>,
+                and deliver a better customer experience.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="hero-modern-buttons">
+                <a href="{% url 'request_installation' %}" class="hero-btn-primary">
+                    <span class="hero-btn-shimmer"></span>
+                    <span style="position:relative;z-index:1;">🚀 Request Installation</span>
+                </a>
+                <a href="{% url 'welcome' %}#features" class="hero-btn-secondary">
+                    ✨ Explore Features
+                </a>
+            </div>
+
+            <!-- Trust indicators -->
+            <div class="hero-modern-trust">
+                <div class="hero-trust-item">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    Bila kadi ya benki
                 </div>
-                <div class="hero-image-live-dot">Live</div>
+                <div class="hero-trust-item">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    Setup dakika 5
+                </div>
+                <div class="hero-trust-item">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    Msaada 24/7
+                </div>
             </div>
+
         </div>
+
+        <!-- RIGHT: Hero image + floating cards -->
+        <div class="hero-modern-visual">
+
+            <!-- Glow background -->
+            <div class="hero-glow"></div>
+
+            <!-- Hero image with mask -->
+            <div class="hero-image-modern">
+                <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1000&q=85"
+                     alt="Modern Restaurant powered by TanzaTech"
+                     loading="eager">
+            </div>
+
+            <!-- Floating Card 1: New Order (top-left) -->
+            <div class="hero-float-card hero-float-1">
+                <div class="hero-float-icon" style="background:linear-gradient(135deg,#F47721,#dc2626);">🍽️</div>
+                <div class="hero-float-content">
+                    <p class="hero-float-label">Oda Mpya</p>
+                    <p class="hero-float-value">Meza 08</p>
+                </div>
+                <div class="hero-float-badge">LIVE</div>
+            </div>
+
+            <!-- Floating Card 2: Revenue (bottom-right) -->
+            <div class="hero-float-card hero-float-2">
+                <div class="hero-float-icon" style="background:linear-gradient(135deg,#10b981,#059669);">💰</div>
+                <div class="hero-float-content">
+                    <p class="hero-float-label">Mauzo Leo</p>
+                    <p class="hero-float-value">TZS 1.2M</p>
+                </div>
+            </div>
+
+            <!-- Floating Card 3: Rating (bottom-left) -->
+            <div class="hero-float-card hero-float-3">
+                <div class="hero-float-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">⭐</div>
+                <div class="hero-float-content">
+                    <p class="hero-float-value">4.9</p>
+                    <p class="hero-float-label">Verified</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero-scroll-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+        </svg>
     </div>
 </section>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â FEATURES ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <section class="section" id="features">
     <div class="container">
         <div class="section-header">
             <div class="section-badge">Features</div>
             <h2>Everything Your Restaurant Needs</h2>
-            <p>From QR ordering to kitchen management, cashier operations and business analytics ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â all in one platform.</p>
+            <p>From QR ordering to kitchen management, cashier operations and business analytics - all in one platform.</p>
         </div>
         <div class="features-grid">
             <div class="feature-card">
                 <div class="feature-icon">&#128241;</div>
                 <h3>QR Code Ordering</h3>
-                <p>Customers scan and order from their phones ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â no app needed.</p>
+                <p>Customers scan and order from their phones - no app needed.</p>
                 <ul>
                     <li>Unique QR per table</li>
                     <li>Digital menu with images</li>
@@ -104,7 +200,7 @@
             <div class="feature-card">
                 <div class="feature-icon">&#128176;</div>
                 <h3>POS & Payments</h3>
-                <p>Cash, mobile money and card payments ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â verified server-side.</p>
+                <p>Cash, mobile money and card payments - verified server-side.</p>
                 <ul>
                     <li>Cash with receipt</li>
                     <li>Mobile money integration</li>
@@ -138,13 +234,13 @@
     </div>
 </section>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â HOW IT WORKS ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <section class="section section-alt" id="how-it-works">
     <div class="container">
         <div class="section-header">
             <div class="section-badge">How It Works</div>
             <h2>Simple Steps. Powerful Results.</h2>
-            <p>From QR scan to served meal ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â everything synchronized in real time.</p>
+            <p>From QR scan to served meal - everything synchronized in real time.</p>
         </div>
         <div class="steps-grid">
             <div class="step-card">
@@ -171,7 +267,7 @@
     </div>
 </section>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â PRICING ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <section class="section" id="pricing">
     <div class="container">
         <div class="section-header">
@@ -227,7 +323,7 @@
     </div>
 </section>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â CTA ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <section class="cta-section">
     <div class="cta-inner">
         <h2>Ready to Digitize Your Restaurant?</h2>
@@ -236,7 +332,7 @@
     </div>
 </section>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â FAQ ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <section class="section" id="faq">
     <div class="container">
         <div class="section-header">
@@ -290,7 +386,7 @@
     </div>
 </section>
 
-<!-- ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â FOOTER ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â -->
+<!-- Section -->
 <footer class="landing-footer">
     <div class="footer-inner">
         <div class="footer-brand">

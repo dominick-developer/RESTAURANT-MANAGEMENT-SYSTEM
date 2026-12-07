@@ -67,7 +67,13 @@ def dashboard(request):
 
     restaurant = _user_restaurant(request.user)
     if not restaurant:
-        return HttpResponseForbidden("Huna restaurant.")
+        # Smart redirect badala ya error
+        from core.models import CustomerAccount
+        from django.shortcuts import redirect
+        if isinstance(request.user, CustomerAccount):
+            return redirect("/app/dashboard/")
+        # Staff bila restaurant - redirect kwa login
+        return redirect("/login/")
 
     today = timezone.now().date()
     orders_today = Order.objects.filter(restaurant=restaurant, created_at__date=today)
@@ -649,7 +655,13 @@ def notifications_view(request):
 
     restaurant = _user_restaurant(request.user)
     if not restaurant:
-        return HttpResponseForbidden("Huna restaurant.")
+        # Smart redirect badala ya error
+        from core.models import CustomerAccount
+        from django.shortcuts import redirect
+        if isinstance(request.user, CustomerAccount):
+            return redirect("/app/dashboard/")
+        # Staff bila restaurant - redirect kwa login
+        return redirect("/login/")
 
     employee = request.user.employee
     items = Notification.objects.filter(
