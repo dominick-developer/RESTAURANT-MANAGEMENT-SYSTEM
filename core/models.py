@@ -1272,3 +1272,7 @@ class LandingPageSettings(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
+
+# ═══════════════════════════════════════════════════════════════
+# MATCH DAY MODE (AFCON / Sports Viewing)
+# ═══════════════════════════════════════════════════════════════
